@@ -1,451 +1,351 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowDownToLine,
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Github,
   Linkedin,
   Mail,
-  MoveUpRight,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-type Project = {
-  id: string;
-  number: string;
-  short: string;
-  title: string;
-  discipline: string;
-  statement: string;
-  result: string;
-  signal: string;
-  stack: string[];
-  color: string;
-  secondary: string;
-  href: string;
-};
+type View = "desk" | "work" | "notebook" | "toolbox" | "contact";
 
-const projects: Project[] = [
+const projects = [
   {
-    id: "forecast",
-    number: "01",
-    short: "DUBLIN / MOTION",
-    title: "Bike availability, predicted before the station empties.",
-    discipline: "FORECASTING SYSTEM",
-    statement:
-      "A temporal modeling experiment built around 163K+ real journeys, feature engineering, and the operational question that actually matters: what will be available next?",
-    result: "MAE 4.81 / R2 0.61",
-    signal: "163,000+ rows",
+    no: "A-01",
+    title: "Dublin Bikes",
+    kind: "Forecasting",
+    line: "Can a city tell you where the next empty bike dock will be?",
+    detail:
+      "A forecasting system built from 163K+ journeys, temporal feature engineering, and XGBoost experimentation.",
+    metric: "MAE 4.81 / R² 0.61",
     stack: ["XGBoost", "Pandas", "Scikit-learn"],
-    color: "#d9ff43",
-    secondary: "#4dffb8",
+    color: "#dfff45",
     href: "https://github.com/Sameen-Shaik/Dubin-Bikes",
   },
   {
-    id: "vision",
-    number: "02",
-    short: "SILICON / SIGHT",
-    title: "Teaching a machine to notice the defect humans miss.",
-    discipline: "COMPUTER VISION",
-    statement:
-      "A six-class PCB inspection workflow that moves from CNN classification to YOLOv8 detection and into a usable Flask interface.",
-    result: "97% best accuracy",
-    signal: "6 defect classes",
+    no: "A-02",
+    title: "PCB Inspector",
+    kind: "Computer vision",
+    line: "Six tiny defects. One machine trained to notice all of them.",
+    detail:
+      "CNN classification and YOLOv8 detection brought together in a Flask inspection workflow.",
+    metric: "97% BEST ACCURACY",
     stack: ["PyTorch", "YOLOv8", "Flask"],
-    color: "#ff5b3d",
-    secondary: "#ffb13d",
+    color: "#ff6a3d",
     href: "https://github.com/Sameen-Shaik/PCB-Defect-detection-using-CNN",
   },
   {
-    id: "retrieval",
-    number: "03",
-    short: "ARCHIVE / VOICE",
-    title: "A dataset that answers back, then checks itself.",
-    discipline: "RETRIEVAL + GENERATIVE AI",
-    statement:
-      "A Titanic data companion using retrieval-augmented generation and a dual-LLM validation pattern to make natural-language exploration more dependable.",
-    result: "Dual-model validation",
-    signal: "RAG pipeline",
-    stack: ["LangChain", "Embeddings", "LLMs"],
-    color: "#b98cff",
-    secondary: "#5ce1ff",
+    no: "A-03",
+    title: "Titanic Talks",
+    kind: "Applied GenAI",
+    line: "A historical dataset that answers back and checks its answer.",
+    detail:
+      "A retrieval-augmented data companion with dual-model validation for more dependable responses.",
+    metric: "DUAL-LLM VALIDATION",
+    stack: ["LangChain", "RAG", "Embeddings"],
+    color: "#9f7aea",
     href: "https://github.com/Sameen-Shaik/rag-powered-chatbot",
   },
   {
-    id: "system",
-    number: "04",
-    short: "PRESENCE / PROOF",
-    title: "Attendance rebuilt as a living information system.",
-    discipline: "DATA PRODUCT",
-    statement:
-      "Separate faculty and student workflows, tracked attendance state, and live analytics turn an administrative task into a complete product system.",
-    result: "Role-aware workflow",
-    signal: "Live analytics",
+    no: "A-04",
+    title: "Present / Absent",
+    kind: "Data product",
+    line: "Attendance reimagined as a system people can actually operate.",
+    detail:
+      "Role-aware student and faculty workflows with tracked state, dashboards, and real-time analytics.",
+    metric: "LIVE ROLE-BASED SYSTEM",
     stack: ["Django", "PostgreSQL", "Python"],
-    color: "#52d7ff",
-    secondary: "#2d73ff",
+    color: "#4dc9ff",
     href: "https://github.com/Sameen-Shaik/Attendance-Management-System-Django",
   },
 ];
 
-const capabilityRail = [
-  "PYTHON",
-  "PYTORCH",
-  "FORECASTING",
-  "RAG",
-  "LANGCHAIN",
-  "FASTAPI",
-  "DJANGO",
-  "POSTGRESQL",
-  "DOCKER",
-  "LINUX",
-  "SQL",
-  "MODEL EVALUATION",
+const skillDrawers = [
+  { label: "MAKE MODELS", items: "PyTorch · XGBoost · Scikit-learn · Feature Engineering" },
+  { label: "MAKE THEM TALK", items: "RAG · LangChain · Embeddings · Chroma · Pinecone" },
+  { label: "MAKE THEM USEFUL", items: "FastAPI · Django · Flask · REST · PostgreSQL" },
+  { label: "MAKE THEM LAST", items: "Docker · Git · Linux · Pytest · SQL" },
 ];
 
-function SignalField({ color }: { color: string }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const colorRef = useRef(color);
-
-  useEffect(() => {
-    colorRef.current = color;
-  }, [color]);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const context = canvas.getContext("2d");
-    if (!context) return;
-
-    let frame = 0;
-    let width = 0;
-    let height = 0;
-    const pointer = { x: -1000, y: -1000 };
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const particles = Array.from({ length: 54 }, (_, index) => ({
-      x: ((index * 73) % 997) / 997,
-      y: ((index * 137) % 991) / 991,
-      vx: ((index % 7) - 3) * 0.000035,
-      vy: (((index * 3) % 7) - 3) * 0.000025,
-      radius: index % 9 === 0 ? 1.8 : 0.8,
-    }));
-
-    const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width * ratio;
-      canvas.height = height * ratio;
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    };
-
-    const move = (event: PointerEvent) => {
-      pointer.x = event.clientX;
-      pointer.y = event.clientY;
-    };
-
-    const draw = () => {
-      context.clearRect(0, 0, width, height);
-      const activeColor = colorRef.current;
-
-      particles.forEach((particle) => {
-        if (!reduced) {
-          particle.x = (particle.x + particle.vx + 1) % 1;
-          particle.y = (particle.y + particle.vy + 1) % 1;
-        }
-        const x = particle.x * width;
-        const y = particle.y * height;
-        const pointerDistance = Math.hypot(x - pointer.x, y - pointer.y);
-
-        context.beginPath();
-        context.fillStyle = pointerDistance < 180 ? activeColor : "rgba(231, 235, 225, .35)";
-        context.arc(x, y, particle.radius, 0, Math.PI * 2);
-        context.fill();
-
-        particles.forEach((other) => {
-          const ox = other.x * width;
-          const oy = other.y * height;
-          const distance = Math.hypot(x - ox, y - oy);
-          if (distance < 105) {
-            context.beginPath();
-            context.strokeStyle = `rgba(231, 235, 225, ${0.055 * (1 - distance / 105)})`;
-            context.moveTo(x, y);
-            context.lineTo(ox, oy);
-            context.stroke();
-          }
-        });
-      });
-
-      frame = window.requestAnimationFrame(draw);
-    };
-
-    resize();
-    draw();
-    window.addEventListener("resize", resize);
-    window.addEventListener("pointermove", move);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("pointermove", move);
-    };
-  }, []);
-
-  return <canvas ref={canvasRef} className="signal-field" aria-hidden="true" />;
-}
-
-function Reactor({ project, onCycle }: { project: Project; onCycle: () => void }) {
-  const ref = useRef<HTMLButtonElement>(null);
-  const reducedMotion = useReducedMotion();
-
-  const handlePointer = (event: React.PointerEvent<HTMLButtonElement>) => {
-    if (reducedMotion || !ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    ref.current.style.setProperty("--rx", `${-y * 22}deg`);
-    ref.current.style.setProperty("--ry", `${x * 28}deg`);
-  };
-
-  const resetPointer = () => {
-    ref.current?.style.setProperty("--rx", "-8deg");
-    ref.current?.style.setProperty("--ry", "14deg");
-  };
-
+function Monitor({ onOpen }: { onOpen: () => void }) {
   return (
-    <button
-      ref={ref}
-      type="button"
-      className="reactor"
-      onPointerMove={handlePointer}
-      onPointerLeave={resetPointer}
-      onClick={onCycle}
-      aria-label="Cycle to next project"
-      style={{ "--accent": project.color, "--secondary": project.secondary } as React.CSSProperties}
-    >
-      <span className="reactor-halo halo-one" />
-      <span className="reactor-halo halo-two" />
-      <span className="reactor-halo halo-three" />
-      <span className="reactor-orbit orbit-one"><i /></span>
-      <span className="reactor-orbit orbit-two"><i /></span>
-      <span className="reactor-orbit orbit-three"><i /></span>
-      <span className="polyhedron">
-        <i className="face face-front" />
-        <i className="face face-back" />
-        <i className="face face-left" />
-        <i className="face face-right" />
-        <i className="face face-top" />
-        <i className="face face-bottom" />
+    <button className="desk-object monitor-object" type="button" onClick={onOpen} aria-label="Open selected work">
+      <span className="monitor-shell">
+        <span className="monitor-screen">
+          <i className="screen-orbit orbit-a" />
+          <i className="screen-orbit orbit-b" />
+          <b>4</b>
+          <small>BUILDS<br />ONLINE</small>
+          <em>OPEN WORK.exe</em>
+        </span>
       </span>
-      <span className="reactor-label">DRAG SIGNAL / CLICK TO SHIFT</span>
+      <span className="monitor-neck" />
+      <span className="monitor-foot" />
+      <span className="object-tag">01 / WORK</span>
     </button>
   );
 }
 
-function ProfileOverlay({ onClose }: { onClose: () => void }) {
+function Notebook({ onOpen }: { onOpen: () => void }) {
   return (
-    <motion.div
-      className="profile-overlay"
-      initial={{ clipPath: "inset(100% 0 0 0)" }}
-      animate={{ clipPath: "inset(0% 0 0 0)" }}
-      exit={{ clipPath: "inset(0 0 100% 0)" }}
-      transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
-    >
-      <button type="button" className="overlay-close" onClick={onClose}>
-        CLOSE <X size={16} />
-      </button>
+    <button className="desk-object notebook-object" type="button" onClick={onOpen} aria-label="Open field notebook">
+      <span className="notebook-cover">
+        <i className="notebook-band" />
+        <b>FIELD<br />NOTES</b>
+        <small>S. SHAIK / VOL. 01</small>
+      </span>
+      <span className="object-tag">02 / STORY</span>
+    </button>
+  );
+}
 
-      <div className="profile-grid">
-        <div className="profile-title">
-          <p>FIELD NOTE / 001</p>
-          <h2>THE HUMAN<br />IN THE LOOP.</h2>
+function Toolbox({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button className="desk-object toolbox-object" type="button" onClick={onOpen} aria-label="Open parts cabinet">
+      <span className="toolbox-top" />
+      <span className="toolbox-case">
+        {[0, 1, 2].map((drawer) => <i key={drawer}><b /></i>)}
+      </span>
+      <span className="object-tag">03 / PARTS</span>
+    </button>
+  );
+}
+
+function Phone({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button className="desk-object phone-object" type="button" onClick={onOpen} aria-label="Open contact channel">
+      <span className="phone-cord" />
+      <span className="phone-body">
+        <i className="phone-dial">@</i>
+      </span>
+      <span className="phone-handset"><i /><i /></span>
+      <span className="object-tag">04 / CALL</span>
+    </button>
+  );
+}
+
+function Studio({ setView }: { setView: (view: View) => void }) {
+  const sceneRef = useRef<HTMLDivElement>(null);
+
+  const moveScene = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!sceneRef.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = sceneRef.current.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    sceneRef.current.style.setProperty("--look-x", `${x * 14}px`);
+    sceneRef.current.style.setProperty("--look-y", `${y * 10}px`);
+  };
+
+  return (
+    <div className="studio" ref={sceneRef} onPointerMove={moveScene}>
+      <div className="sun-shape" />
+      <div className="window-frame">
+        <span className="cloud cloud-one" />
+        <span className="cloud cloud-two" />
+        <i /><i /><i />
+      </div>
+      <div className="wall-poster poster-one"><span>MAKE<br />IT<br />REAL.</span></div>
+      <div className="wall-poster poster-two"><span>ML<br />≠<br />MAGIC</span></div>
+      <div className="hanging-wire" />
+      <div className="lamp"><i /><span /><b /></div>
+      <div className="plant"><span>{[0, 1, 2, 3, 4].map((leaf) => <i key={leaf} />)}</span><b /></div>
+
+      <div className="desk-stage">
+        <div className="desk-top" />
+        <div className="desk-front"><span>SAMEEN&apos;S WORKBENCH / KARLSKRONA</span></div>
+        <div className="desk-leg leg-left" />
+        <div className="desk-leg leg-right" />
+
+        <Monitor onOpen={() => setView("work")} />
+        <Notebook onOpen={() => setView("notebook")} />
+        <Toolbox onOpen={() => setView("toolbox")} />
+        <Phone onOpen={() => setView("contact")} />
+        <div className="keyboard"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
+        <div className="coffee"><span>SS</span><i /></div>
+      </div>
+    </div>
+  );
+}
+
+function WorkPanel() {
+  const [projectIndex, setProjectIndex] = useState(0);
+  const project = projects[projectIndex];
+
+  return (
+    <div className="work-app" style={{ "--project": project.color } as React.CSSProperties}>
+      <div className="app-toolbar">
+        <span>PROJECT_ARCHIVE</span>
+        <span>{project.no} / 04</span>
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.article
+          key={project.no}
+          initial={{ opacity: 0, x: 35 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -35 }}
+          transition={{ duration: 0.28 }}
+        >
+          <div className="project-visual">
+            <div className="visual-grid" />
+            <span>{project.no}</span>
+            <i className="visual-ball ball-one" />
+            <i className="visual-ball ball-two" />
+            <i className="visual-track" />
+            <b>{project.metric}</b>
+          </div>
+          <div className="project-copy">
+            <p>{project.kind}</p>
+            <h2>{project.title}</h2>
+            <h3>{project.line}</h3>
+            <p className="project-detail">{project.detail}</p>
+            <div className="project-stack">{project.stack.map((item) => <span key={item}>{item}</span>)}</div>
+            <a href={project.href} target="_blank" rel="noopener noreferrer">VIEW THE BUILD <ArrowUpRight size={18} /></a>
+          </div>
+        </motion.article>
+      </AnimatePresence>
+      <div className="project-controls">
+        <button type="button" onClick={() => setProjectIndex((projectIndex - 1 + projects.length) % projects.length)}><ArrowLeft /></button>
+        <div>{projects.map((item, index) => <button key={item.no} aria-label={`Open ${item.title}`} className={index === projectIndex ? "active" : ""} onClick={() => setProjectIndex(index)} />)}</div>
+        <button type="button" onClick={() => setProjectIndex((projectIndex + 1) % projects.length)}><ArrowRight /></button>
+      </div>
+    </div>
+  );
+}
+
+function NotebookPanel() {
+  return (
+    <div className="notebook-app">
+      <div className="paper page-left">
+        <span className="page-number">12</span>
+        <p className="scribble">WHO IS SAMEEN?</p>
+        <h2>I like the point where a model stops being an experiment and starts being useful.</h2>
+        <p className="hand-copy">
+          I&apos;m a machine learning engineer studying Computer Science in Sweden. I build
+          forecasting, computer vision, retrieval, and data products with equal attention
+          to the model and the software wrapped around it.
+        </p>
+        <div className="taped-note">MODELS CHANGE.<br />GOOD STRUCTURE SURVIVES.</div>
+      </div>
+      <div className="paper page-right">
+        <span className="page-number">13</span>
+        <p className="scribble">ROUTE SO FAR</p>
+        <div className="route-line">
+          <article><i>2022</i><h3>JNTU / INDIA</h3><p>B.Tech Computer Science. Programming, software engineering, and systems foundations.</p></article>
+          <article><i>2025</i><h3>BTH / SWEDEN</h3><p>Dual-degree Computer Science. Advanced study focused on AI and ML systems.</p></article>
+          <article><i>NOW</i><h3>BUILDING THE NEXT THING</h3><p>Looking for applied AI and ML engineering work where experiments become products.</p></article>
         </div>
+        <a className="resume-stamp" href="/Resume%20-%20Sameen%20Shaik.pdf" download>TAKE MY RESUME <ArrowDownToLine size={17} /></a>
+      </div>
+    </div>
+  );
+}
 
-        <div className="profile-intro">
-          <span className="profile-mark">SS</span>
-          <p>
-            I&apos;m Sameen, a machine learning engineer who likes the moment a model
-            leaves the notebook and becomes something another person can actually use.
-          </p>
-        </div>
+function ToolboxPanel() {
+  const [openDrawer, setOpenDrawer] = useState(0);
+  return (
+    <div className="toolbox-app">
+      <div className="parts-heading">
+        <p>PARTS CABINET / INVENTORY 2026</p>
+        <h2>WHAT I<br />BUILD WITH.</h2>
+        <span>Tools are listed by what they help me make, not by how many logos fit on a page.</span>
+      </div>
+      <div className="parts-drawers">
+        {skillDrawers.map((drawer, index) => (
+          <button key={drawer.label} type="button" className={openDrawer === index ? "open" : ""} onClick={() => setOpenDrawer(index)}>
+            <i>{String(index + 1).padStart(2, "0")}</i>
+            <b>{drawer.label}</b>
+            <span>{drawer.items}</span>
+            <em>{openDrawer === index ? "—" : "+"}</em>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
-        <div className="profile-note note-one">
-          <span>01 / CURRENT COORDINATE</span>
-          <h3>Karlskrona, Sweden</h3>
-          <p>
-            Computer Science at Blekinge Institute of Technology, 2025—June 2026.
-            Focused on AI, ML systems, and the engineering around them.
-          </p>
-        </div>
-
-        <div className="profile-note note-two">
-          <span>02 / FOUNDATION</span>
-          <h3>JNTU, India</h3>
-          <p>
-            B.Tech in Computer Science, 2022—2025. The foundation for programming,
-            software engineering, and systems thinking.
-          </p>
-        </div>
-
-        <div className="profile-manifesto">
-          <p>MY BIAS</p>
-          <h3>Models change. Requirements move. Structure is what keeps the work alive.</h3>
-        </div>
-
-        <div className="profile-links">
-          <a href="mailto:sameenshaik17@outlook.com">WRITE TO ME <ArrowUpRight size={18} /></a>
-          <a href="/Resume%20-%20Sameen%20Shaik.pdf" download>
-            RESUME.PDF <ArrowDownToLine size={18} />
-          </a>
-          <a href="https://courses.edx.org/certificates/80dfe50c55814fe5a3cb96ce31d5e2f5" target="_blank" rel="noopener noreferrer">
-            SQL CERTIFICATE <ArrowUpRight size={18} />
-          </a>
+function ContactPanel() {
+  return (
+    <div className="contact-app">
+      <div className="contact-rings"><i /><i /><i /><span>@</span></div>
+      <div className="contact-copy">
+        <p>LINE IS OPEN / KARLSKRONA, SWEDEN</p>
+        <h2>LET&apos;S MAKE<br />SOMETHING<br />USEFUL.</h2>
+        <a className="big-mail" href="mailto:sameenshaik17@outlook.com">sameenshaik17<br />@outlook.com <ArrowUpRight /></a>
+        <div className="contact-links">
+          <a href="https://github.com/Sameen-Shaik" target="_blank" rel="noopener noreferrer"><Github /> GITHUB</a>
+          <a href="https://www.linkedin.com/in/muhammad-sameen-shaik-b937b43a2/" target="_blank" rel="noopener noreferrer"><Linkedin /> LINKEDIN</a>
+          <a href="tel:+46793254110"><Mail /> +46 793 254 110</a>
         </div>
       </div>
-    </motion.div>
+    </div>
+  );
+}
+
+function ObjectPanel({ view, onClose }: { view: Exclude<View, "desk">; onClose: () => void }) {
+  return (
+    <motion.section
+      className={`object-panel ${view}-panel`}
+      initial={{ opacity: 0, scale: 0.82, rotate: -2 }}
+      animate={{ opacity: 1, scale: 1, rotate: 0 }}
+      exit={{ opacity: 0, scale: 0.88, rotate: 2 }}
+      transition={{ type: "spring", damping: 26, stiffness: 250 }}
+    >
+      <button className="panel-close" type="button" onClick={onClose}><X size={18} /> BACK TO DESK</button>
+      {view === "work" && <WorkPanel />}
+      {view === "notebook" && <NotebookPanel />}
+      {view === "toolbox" && <ToolboxPanel />}
+      {view === "contact" && <ContactPanel />}
+    </motion.section>
   );
 }
 
 export default function Experience() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [showProfile, setShowProfile] = useState(false);
-  const [intro, setIntro] = useState(true);
-  const active = projects[activeIndex];
+  const [view, setView] = useState<View>("desk");
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setIntro(false), 1500);
-    return () => window.clearTimeout(timer);
+    const timer = window.setTimeout(() => setLoaded(true), 1150);
+    const close = (event: KeyboardEvent) => event.key === "Escape" && setView("desk");
+    window.addEventListener("keydown", close);
+    return () => { window.clearTimeout(timer); window.removeEventListener("keydown", close); };
   }, []);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setShowProfile(false);
-      if (!showProfile && event.key === "ArrowRight") {
-        setActiveIndex((current) => (current + 1) % projects.length);
-      }
-      if (!showProfile && event.key === "ArrowLeft") {
-        setActiveIndex((current) => (current - 1 + projects.length) % projects.length);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showProfile]);
-
   return (
-    <main
-      className="experience"
-      style={{ "--accent": active.color, "--secondary": active.secondary } as React.CSSProperties}
-    >
-      <SignalField color={active.color} />
-
+    <main className="workbench">
       <AnimatePresence>
-        {intro && (
-          <motion.div
-            className="boot-screen"
-            exit={{ y: "-100%" }}
-            transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
-          >
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }}>SAMEEN SHAIK / FIELD INDEX</motion.p>
-            <div className="boot-line"><motion.i initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1.1 }} /></div>
-            <span>ASSEMBLING SIGNALS</span>
+        {!loaded && (
+          <motion.div className="curtain" exit={{ y: "-100%" }} transition={{ duration: .65, ease: [0.76, 0, 0.24, 1] }}>
+            <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, ease: "linear", repeat: Infinity }}>SS</motion.div>
+            <p>UNLOCKING THE STUDIO</p>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <header className="masthead">
-        <button className="wordmark" type="button" onClick={() => setShowProfile(true)}>
-          SAMEEN<sup>®</sup>
-        </button>
-        <div className="masthead-coordinate">
-          <span>KARLSKRONA / SE</span>
-          <span className="live-dot">AVAILABLE FOR WORK</span>
-        </div>
-        <div className="masthead-links">
-          <a href="https://github.com/Sameen-Shaik" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Github size={17} /></a>
-          <a href="https://www.linkedin.com/in/muhammad-sameen-shaik-b937b43a2/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin size={17} /></a>
-          <a href="mailto:sameenshaik17@outlook.com" aria-label="Email"><Mail size={17} /></a>
-          <button type="button" onClick={() => setShowProfile(true)}>FIELD NOTES <MoveUpRight size={14} /></button>
-        </div>
+      <header className="studio-header">
+        <button type="button" onClick={() => setView("desk")}><span>S</span> SAMEEN&apos;S STUDIO</button>
+        <p>MACHINE LEARNING ENGINEER<br />KARLSKRONA, SWEDEN</p>
+        <div><i /> AVAILABLE FOR A GOOD PROBLEM</div>
       </header>
 
-      <div className="identity-stamp" aria-label="Sameen Shaik, machine learning engineer">
-        <p>MACHINE LEARNING ENGINEER</p>
-        <h1>SAMEEN<br />SHAIK</h1>
-        <span>BUILDING AT THE BORDER OF MODELS × SOFTWARE × PEOPLE</span>
-      </div>
+      <div className="side-name">SAMEEN SHAIK™</div>
+      <div className="studio-prompt"><span>CLICK AN OBJECT</span><i>↘</i></div>
+      <Studio setView={setView} />
 
-      <nav className="specimen-index" aria-label="Selected project specimens">
-        <p>SELECTED SPECIMENS</p>
-        {projects.map((project, index) => (
-          <button
-            key={project.id}
-            type="button"
-            className={index === activeIndex ? "active" : ""}
-            onClick={() => setActiveIndex(index)}
-          >
-            <span>{project.number}</span>
-            <b>{project.short}</b>
-          </button>
-        ))}
-      </nav>
+      <footer className="studio-footer">
+        <span>PORTFOLIO / 2026</span>
+        <span>MODELS × SOFTWARE × PEOPLE</span>
+        <a href="mailto:sameenshaik17@outlook.com">SAY HELLO <ArrowUpRight size={14} /></a>
+      </footer>
 
-      <div className="reactor-wrap">
-        <Reactor
-          project={active}
-          onCycle={() => setActiveIndex((activeIndex + 1) % projects.length)}
-        />
-        <span className="reactor-coordinate coordinate-a">X 56.1429° N</span>
-        <span className="reactor-coordinate coordinate-b">Y 15.5865° E</span>
-      </div>
-
-      <section className="project-readout" aria-live="polite">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={active.id}
-            initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: -18, filter: "blur(8px)" }}
-            transition={{ duration: 0.38 }}
-          >
-            <div className="readout-meta">
-              <span>SPECIMEN {active.number} / 04</span>
-              <span>{active.discipline}</span>
-            </div>
-            <h2>{active.title}</h2>
-            <p>{active.statement}</p>
-            <div className="readout-data">
-              <div><span>MEASURED SIGNAL</span><strong>{active.result}</strong></div>
-              <div><span>SCALE</span><strong>{active.signal}</strong></div>
-            </div>
-            <div className="readout-footer">
-              <div>{active.stack.map((item) => <span key={item}>{item}</span>)}</div>
-              <a href={active.href} target="_blank" rel="noopener noreferrer">
-                INSPECT BUILD <ArrowUpRight size={17} />
-              </a>
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </section>
-
-      <div className="pagination">
-        <button type="button" onClick={() => setActiveIndex((activeIndex - 1 + projects.length) % projects.length)}>←</button>
-        <span>{String(activeIndex + 1).padStart(2, "0")} / 04</span>
-        <button type="button" onClick={() => setActiveIndex((activeIndex + 1) % projects.length)}>→</button>
-      </div>
-
-      <div className="capability-rail" aria-label="Technical capabilities">
-        <div>
-          {[...capabilityRail, ...capabilityRail].map((item, index) => (
-            <span key={`${item}-${index}`}>{item}<i>✦</i></span>
-          ))}
-        </div>
-      </div>
-
-      <AnimatePresence>{showProfile && <ProfileOverlay onClose={() => setShowProfile(false)} />}</AnimatePresence>
+      <AnimatePresence>
+        {view !== "desk" && <ObjectPanel view={view} onClose={() => setView("desk")} />}
+      </AnimatePresence>
     </main>
   );
 }
