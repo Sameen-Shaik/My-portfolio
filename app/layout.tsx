@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sameen Shaik | Machine Learning Engineer",
+  title: "Sameen Shaik | ML Engineer & Systems Builder",
   description:
-    "Portfolio of Sameen Shaik, a machine learning engineer building production-minded ML systems, data products, and applied AI workflows.",
+    "An interactive field index of machine learning systems, experiments, and data products by Sameen Shaik.",
   keywords: [
     "Machine Learning Engineer",
     "Data Scientist",
@@ -14,9 +14,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Shaik Mahammed Sameen" }],
   openGraph: {
-    title: "Sameen Shaik | Machine Learning Engineer",
+    title: "Sameen Shaik | ML Engineer & Systems Builder",
     description:
-      "Applied ML portfolio with case studies, systems thinking, and project results.",
+      "An interactive field index of machine learning systems, experiments, and data products.",
     type: "website",
   },
 };
