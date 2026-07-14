@@ -3,22 +3,25 @@
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowDownToLine,
-  ArrowLeft,
-  ArrowRight,
+  ArrowUp,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Github,
   Linkedin,
   Mail,
+  Map,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-type Stop = {
-  x: number;
-  key: string;
-  short: string;
+type Quest = {
+  id: string;
+  name: string;
+  zone: string;
+  coordinates: [number, number];
   title: string;
-  type: string;
+  subtitle: string;
   story: string;
   metric: string;
   stack: string[];
@@ -26,283 +29,261 @@ type Stop = {
   color: string;
 };
 
-const WORLD_WIDTH = 7000;
-const stops: Stop[] = [
+const quests: Quest[] = [
   {
-    x: 520,
-    key: "ORIGIN",
-    short: "ME",
-    title: "Sameen Shaik",
-    type: "Machine Learning Engineer · Karlskrona, Sweden",
+    id: "origin",
+    name: "The Observatory",
+    zone: "ORIGIN POINT",
+    coordinates: [11, 53],
+    title: "Meet the Builder",
+    subtitle: "Sameen Shaik · Machine Learning Engineer",
     story:
-      "I build at the point where a model leaves the notebook and becomes software another person can actually use. This journey contains four of those experiments.",
-    metric: "BTH 2025—2026 / JNTU 2022—2025",
+      "I build at the point where models become useful software. I am currently studying Computer Science at Blekinge Institute of Technology in Sweden after completing my B.Tech foundation at JNTU in India.",
+    metric: "KARLSKRONA, SWEDEN",
     stack: ["Applied AI", "ML Systems", "Data Products"],
-    color: "#ffcf4a",
+    color: "#f4c85b",
   },
   {
-    x: 1640,
-    key: "DUBLIN",
-    short: "BIKES",
-    title: "Predicting the Empty Station",
-    type: "Forecasting system",
+    id: "mobility",
+    name: "Mobility Gardens",
+    zone: "QUEST 01 / FORECASTING",
+    coordinates: [28, 49],
+    title: "Predict the Empty Station",
+    subtitle: "Dublin Bikes Forecasting",
     story:
-      "A temporal model built from more than 163,000 bike journeys, engineered features, and XGBoost experiments focused on real availability behavior.",
+      "A temporal forecasting system shaped from more than 163,000 bike journeys, engineered features, and XGBoost experiments focused on real availability behavior.",
     metric: "MAE 4.81 / R² 0.61",
     stack: ["XGBoost", "Pandas", "Scikit-learn"],
     href: "https://github.com/Sameen-Shaik/Dubin-Bikes",
-    color: "#b9ec4b",
+    color: "#80d668",
   },
   {
-    x: 2780,
-    key: "VISION",
-    short: "PCB",
-    title: "Finding Six Invisible Defects",
-    type: "Computer vision system",
+    id: "foundry",
+    name: "Vision Foundry",
+    zone: "QUEST 02 / COMPUTER VISION",
+    coordinates: [43, 50],
+    title: "Find Six Hidden Defects",
+    subtitle: "PCB Inspection System",
     story:
-      "CNN classification and YOLOv8 detection combined with a Flask interface to turn a model experiment into a usable inspection workflow.",
+      "CNN classification and YOLOv8 detection combined with a Flask interface to move a model experiment toward a usable visual inspection workflow.",
     metric: "97% BEST ACCURACY",
     stack: ["PyTorch", "YOLOv8", "Flask"],
     href: "https://github.com/Sameen-Shaik/PCB-Defect-detection-using-CNN",
-    color: "#ff674d",
+    color: "#f06445",
   },
   {
-    x: 3980,
-    key: "ARCHIVE",
-    short: "RAG",
-    title: "Making a Dataset Answer Back",
-    type: "Retrieval + generative AI",
+    id: "archive",
+    name: "Whispering Archive",
+    zone: "QUEST 03 / RETRIEVAL",
+    coordinates: [58, 47],
+    title: "Make the Archive Speak",
+    subtitle: "RAG-Powered Titanic Companion",
     story:
-      "A Titanic data companion that retrieves context and uses dual-model validation to make natural-language exploration more dependable.",
-    metric: "DUAL-LLM VALIDATION",
+      "A retrieval-augmented data companion using a dual-LLM validation pattern to make natural-language exploration more dependable.",
+    metric: "DUAL-MODEL VALIDATION",
     stack: ["LangChain", "RAG", "Embeddings"],
     href: "https://github.com/Sameen-Shaik/rag-powered-chatbot",
-    color: "#a98bff",
+    color: "#9d7af2",
   },
   {
-    x: 5200,
-    key: "PRESENCE",
-    short: "AMS",
-    title: "Turning Attendance Into a Product",
-    type: "Role-aware data system",
+    id: "campus",
+    name: "Data Citadel",
+    zone: "QUEST 04 / DATA PRODUCT",
+    coordinates: [73, 44],
+    title: "Build the Presence System",
+    subtitle: "Attendance Management Platform",
     story:
       "Separate student and faculty workflows, tracked state, and live analytics transform a routine process into a complete operational product.",
-    metric: "LIVE / ROLE-BASED",
+    metric: "LIVE / ROLE-AWARE",
     stack: ["Django", "PostgreSQL", "Python"],
     href: "https://github.com/Sameen-Shaik/Attendance-Management-System-Django",
-    color: "#4dd8ff",
+    color: "#44cae9",
   },
   {
-    x: 6460,
-    key: "SIGNAL",
-    short: "HELLO",
-    title: "The Line Is Open",
-    type: "Next destination unknown",
+    id: "beacon",
+    name: "Signal Spire",
+    zone: "FINAL NODE / CONTACT",
+    coordinates: [89, 34],
+    title: "Open a New Quest",
+    subtitle: "The communication channel is live",
     story:
       "I am looking for applied AI, machine learning engineering, and data-heavy software work where experiments need to become dependable products.",
     metric: "AVAILABLE FOR A GOOD PROBLEM",
     stack: ["Karlskrona", "Sweden", "Open to work"],
-    color: "#ff7fb4",
+    color: "#ec78b2",
   },
 ];
 
-type WorldProps = {
+const shards = [
+  { x: 18, y: 57, label: "PYTHON" },
+  { x: 34, y: 55, label: "XGBOOST" },
+  { x: 39, y: 42, label: "PYTORCH" },
+  { x: 50, y: 55, label: "FASTAPI" },
+  { x: 63, y: 54, label: "RAG" },
+  { x: 68, y: 39, label: "SQL" },
+  { x: 80, y: 47, label: "DOCKER" },
+  { x: 84, y: 31, label: "DJANGO" },
+];
+
+type GameWorldProps = {
   started: boolean;
   travelTarget: number | null;
-  onArrive: (index: number) => void;
-  onNear: (index: number) => void;
-  onOpen: (index: number) => void;
+  onArrive: () => void;
+  onNearQuest: (index: number | null) => void;
+  onOpenQuest: (index: number) => void;
+  onCollect: (index: number) => void;
+  collected: Set<number>;
 };
 
-function roundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-}
+function GameWorld({ started, travelTarget, onArrive, onNearQuest, onOpenQuest, onCollect, collected }: GameWorldProps) {
+  const planeRef = useRef<HTMLDivElement>(null);
+  const playerRef = useRef<HTMLDivElement>(null);
+  const position = useRef({ x: 11, y: 58 });
+  const pressed = useRef(new Set<string>());
+  const target = useRef<number | null>(travelTarget);
+  const callbacks = useRef({ onArrive, onNearQuest, onOpenQuest, onCollect });
+  const nearestRef = useRef<number | null>(0);
+  const collectedRef = useRef(collected);
 
-function CanvasWorld({ started, travelTarget, onArrive, onNear, onOpen }: WorldProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const playerX = useRef(520);
-  const cameraX = useRef(0);
-  const keys = useRef(new Set<string>());
-  const jump = useRef(0);
-  const facing = useRef(1);
-  const lastNear = useRef(0);
-  const targetRef = useRef<number | null>(travelTarget);
-
-  useEffect(() => { targetRef.current = travelTarget; }, [travelTarget]);
+  useEffect(() => { target.current = travelTarget; }, [travelTarget]);
+  useEffect(() => { callbacks.current = { onArrive, onNearQuest, onOpenQuest, onCollect }; }, [onArrive, onNearQuest, onOpenQuest, onCollect]);
+  useEffect(() => { collectedRef.current = collected; }, [collected]);
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
-      keys.current.add(event.key.toLowerCase());
-      if (["arrowleft", "arrowright", " ", "a", "d"].includes(event.key.toLowerCase())) event.preventDefault();
-      if ((event.key === " " || event.key.toLowerCase() === "w") && jump.current === 0) jump.current = .001;
-      if (event.key.toLowerCase() === "e") onOpen(lastNear.current);
+      const key = event.key.toLowerCase();
+      if (["arrowleft", "arrowright", "arrowup", "arrowdown", "w", "a", "s", "d"].includes(key)) {
+        event.preventDefault();
+        pressed.current.add(key);
+        target.current = null;
+      }
+      if ((key === "e" || key === "enter") && nearestRef.current !== null) callbacks.current.onOpenQuest(nearestRef.current);
     };
-    const up = (event: KeyboardEvent) => keys.current.delete(event.key.toLowerCase());
+    const up = (event: KeyboardEvent) => pressed.current.delete(event.key.toLowerCase());
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
-  }, [onOpen]);
+  }, []);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let width = 0;
-    let height = 0;
+    if (!started) return;
     let frame = 0;
     let previous = performance.now();
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const stars = Array.from({ length: 95 }, (_, i) => ({
-      x: (i * 811) % WORLD_WIDTH,
-      y: 35 + ((i * 137) % 390),
-      r: i % 9 === 0 ? 2 : 1,
-    }));
 
-    const resize = () => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width * ratio;
-      canvas.height = height * ratio;
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    };
+    const update = (time: number) => {
+      const dt = Math.min((time - previous) / 1000, .04);
+      previous = time;
+      const player = position.current;
+      let dx = 0;
+      let dy = 0;
+      if (pressed.current.has("arrowleft") || pressed.current.has("a")) dx -= 1;
+      if (pressed.current.has("arrowright") || pressed.current.has("d")) dx += 1;
+      if (pressed.current.has("arrowup") || pressed.current.has("w")) dy -= 1;
+      if (pressed.current.has("arrowdown") || pressed.current.has("s")) dy += 1;
 
-    const sx = (worldX: number, parallax = 1) => worldX - cameraX.current * parallax;
-
-    const drawMountainLayer = (base: number, color: string, speed: number, heightScale: number) => {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.moveTo(0, height);
-      for (let x = -300; x < width + 500; x += 260) {
-        const world = x + cameraX.current * speed;
-        const peak = base - (90 + ((Math.abs(Math.floor(world / 260)) * 47) % 130)) * heightScale;
-        ctx.lineTo(x, base);
-        ctx.lineTo(x + 130, peak);
-        ctx.lineTo(x + 260, base);
-      }
-      ctx.lineTo(width, height);
-      ctx.closePath();
-      ctx.fill();
-    };
-
-    const drawLandmark = (stop: Stop, index: number, time: number, ground: number) => {
-      const x = sx(stop.x);
-      if (x < -450 || x > width + 450) return;
-      ctx.save();
-      ctx.translate(x, ground);
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = "#111521";
-      ctx.fillStyle = stop.color;
-
-      if (index === 0) {
-        ctx.fillRect(-120, -165, 240, 165); ctx.strokeRect(-120, -165, 240, 165);
-        ctx.beginPath(); ctx.arc(0, -165, 82, Math.PI, 0); ctx.fill(); ctx.stroke();
-        ctx.save(); ctx.translate(0, -193); ctx.rotate(time * .00025); ctx.fillStyle = "#111521"; ctx.fillRect(-5, -88, 10, 176); ctx.fillRect(-88, -5, 176, 10); ctx.restore();
-        ctx.fillStyle = "#f5f0df"; ctx.font = "900 46px Arial"; ctx.textAlign = "center"; ctx.fillText("SS", 0, -62);
-      } else if (index === 1) {
-        ctx.fillRect(-145, -75, 290, 75); ctx.strokeRect(-145, -75, 290, 75);
-        for (let i = 0; i < 5; i++) { const poleX = -120 + i * 60; ctx.fillStyle = "#111521"; ctx.fillRect(poleX, -205 + (i % 2) * 35, 5, 130); ctx.beginPath(); ctx.arc(poleX + 2, -220 + (i % 2) * 35, 18 + i * 3, 0, Math.PI * 2); ctx.fillStyle = i % 2 ? "#f5f0df" : stop.color; ctx.fill(); ctx.stroke(); }
-        ctx.fillStyle = "#111521"; ctx.font = "900 25px Arial"; ctx.textAlign = "center"; ctx.fillText("163K JOURNEYS", 0, -26);
-      } else if (index === 2) {
-        ctx.save(); ctx.transform(1, -.12, 0, 1, 0, 0); ctx.fillRect(-145, -225, 290, 225); ctx.strokeRect(-145, -225, 290, 225);
-        ctx.strokeStyle = "rgba(17,21,33,.5)"; ctx.lineWidth = 2;
-        for (let gx = -110; gx <= 110; gx += 55) { ctx.beginPath(); ctx.moveTo(gx, -210); ctx.lineTo(gx, -12); ctx.stroke(); }
-        for (let gy = -190; gy <= -20; gy += 43) { ctx.beginPath(); ctx.moveTo(-135, gy); ctx.lineTo(135, gy); ctx.stroke(); }
-        for (let i = 0; i < 5; i++) { ctx.fillStyle = "#111521"; ctx.fillRect(-105 + (i * 47) % 190, -185 + (i % 3) * 58, 36, 27); }
-        ctx.restore();
-        const scanY = -220 + ((time * .08) % 205); ctx.fillStyle = "white"; ctx.shadowColor = "white"; ctx.shadowBlur = 16; ctx.fillRect(-145, scanY, 290, 4); ctx.shadowBlur = 0;
-      } else if (index === 3) {
-        for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(0, -120, 115 + i * 45, 48 + i * 18, time * .0002 * (i % 2 ? -1 : 1), 0, Math.PI * 2); ctx.stroke(); }
-        ctx.beginPath(); ctx.arc(0, -120, 72, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#111521"; ctx.font = "900 30px Arial"; ctx.textAlign = "center"; ctx.fillText("RAG", 0, -110);
-        [0, 1, 2].forEach((i) => { const angle = time * .001 * (i % 2 ? -1 : 1) + i * 2; ctx.beginPath(); ctx.arc(Math.cos(angle) * (130 + i * 22), -120 + Math.sin(angle) * (55 + i * 8), 10, 0, Math.PI * 2); ctx.fillStyle = i === 1 ? "#ffcf4a" : "#f5f0df"; ctx.fill(); ctx.stroke(); });
-      } else if (index === 4) {
-        for (let i = -1; i <= 1; i++) { ctx.fillStyle = i === 0 ? stop.color : "#f5f0df"; ctx.fillRect(i * 95 - 40, -210, 80, 210); ctx.strokeRect(i * 95 - 40, -210, 80, 210); const arm = Math.sin(time * .002 + i) * .35; ctx.save(); ctx.translate(i * 95, -105); ctx.rotate(arm); ctx.fillStyle = "#111521"; ctx.fillRect(-58, -5, 116, 10); ctx.restore(); }
-        ctx.fillStyle = "#111521"; ctx.font = "900 20px Arial"; ctx.textAlign = "center"; ctx.fillText("84% PRESENT", 0, -245);
-      } else {
-        ctx.fillStyle = "#111521"; ctx.fillRect(-14, -300, 28, 300); ctx.beginPath(); ctx.arc(0, -300, 42, 0, Math.PI * 2); ctx.fillStyle = stop.color; ctx.fill(); ctx.stroke();
-        for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(0, -300, 75 + i * 38 + Math.sin(time * .002) * 8, Math.PI * 1.15, Math.PI * 1.85); ctx.strokeStyle = `rgba(17,21,33,${.85 - i * .17})`; ctx.stroke(); }
-        ctx.fillStyle = "#f5f0df"; ctx.fillRect(-125, -75, 250, 75); ctx.strokeStyle = "#111521"; ctx.strokeRect(-125, -75, 250, 75); ctx.fillStyle = "#111521"; ctx.font = "900 20px Arial"; ctx.textAlign = "center"; ctx.fillText("TRANSMIT", 0, -29);
+      if (target.current !== null) {
+        const destination = quests[target.current].coordinates;
+        const distanceX = destination[0] - player.x;
+        const distanceY = destination[1] + 5 - player.y;
+        const distance = Math.hypot(distanceX, distanceY);
+        if (distance > .7) { dx = distanceX / distance; dy = distanceY / distance; }
+        else { player.x = destination[0]; player.y = destination[1] + 5; target.current = null; callbacks.current.onArrive(); }
       }
 
-      ctx.fillStyle = "#111521"; roundedRect(ctx, -69, 18, 138, 30, 15); ctx.fill();
-      ctx.fillStyle = "#f5f0df"; ctx.font = "800 10px monospace"; ctx.textAlign = "center"; ctx.fillText(`${String(index).padStart(2, "0")} / ${stop.key}`, 0, 38);
-      ctx.restore();
-    };
-
-    const drawPlayer = (time: number, ground: number, moving: boolean) => {
-      const x = playerX.current - cameraX.current;
-      const jumpY = jump.current > 0 ? Math.sin(jump.current * Math.PI) * 105 : 0;
-      const bob = moving ? Math.sin(time * .015) * 4 : Math.sin(time * .003) * 2;
-      ctx.save(); ctx.translate(x, ground - jumpY + bob); ctx.scale(facing.current, 1);
-      ctx.fillStyle = "#f5f0df"; ctx.strokeStyle = "#111521"; ctx.lineWidth = 4;
-      roundedRect(ctx, -24, -83, 48, 54, 16); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#ffcf4a"; roundedRect(ctx, -18, -77, 36, 22, 8); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#111521"; ctx.beginPath(); ctx.arc(-7, -66, 3, 0, Math.PI * 2); ctx.arc(7, -66, 3, 0, Math.PI * 2); ctx.fill();
-      ctx.lineWidth = 6; ctx.beginPath(); const stride = moving ? Math.sin(time * .015) * 11 : 0; ctx.moveTo(-10, -30); ctx.lineTo(-12 + stride, -2); ctx.moveTo(10, -30); ctx.lineTo(12 - stride, -2); ctx.stroke();
-      ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-23, -60); ctx.lineTo(-39, -43 - stride * .4); ctx.moveTo(23, -60); ctx.lineTo(39, -43 + stride * .4); ctx.stroke();
-      ctx.fillStyle = "#ff674d"; ctx.beginPath(); ctx.moveTo(-22, -78); ctx.lineTo(-50, -66); ctx.lineTo(-24, -57); ctx.fill();
-      ctx.restore();
-    };
-
-    const render = (time: number) => {
-      const dt = Math.min((time - previous) / 1000, .04); previous = time;
-      let moving = false;
-      if (started) {
-        const left = keys.current.has("arrowleft") || keys.current.has("a");
-        const right = keys.current.has("arrowright") || keys.current.has("d");
-        if (left || right) { const direction = right ? 1 : -1; playerX.current += direction * 430 * dt; facing.current = direction; targetRef.current = null; moving = true; }
-        if (targetRef.current !== null) { const target = stops[targetRef.current].x; const distance = target - playerX.current; if (Math.abs(distance) > 8) { const direction = Math.sign(distance); playerX.current += direction * Math.min(760 * dt, Math.abs(distance)); facing.current = direction; moving = true; } else { playerX.current = target; onArrive(targetRef.current); targetRef.current = null; } }
+      const moving = dx !== 0 || dy !== 0;
+      if (moving) {
+        const length = Math.hypot(dx, dy) || 1;
+        player.x += (dx / length) * 11.5 * dt;
+        player.y += (dy / length) * 11.5 * dt;
       }
-      playerX.current = Math.max(160, Math.min(WORLD_WIDTH - 130, playerX.current));
-      if (jump.current > 0) { jump.current += dt * 1.65; if (jump.current >= 1) jump.current = 0; }
-      const desiredCamera = Math.max(0, Math.min(WORLD_WIDTH - width, playerX.current - width * .38));
-      cameraX.current += (desiredCamera - cameraX.current) * (reduced ? 1 : .075);
-      let nearest = 0; let distance = Infinity;
-      stops.forEach((stop, index) => { const currentDistance = Math.abs(stop.x - playerX.current); if (currentDistance < distance) { distance = currentDistance; nearest = index; } });
-      if (nearest !== lastNear.current) { lastNear.current = nearest; onNear(nearest); }
+      player.x = Math.max(4, Math.min(96, player.x));
+      player.y = Math.max(24, Math.min(66, player.y));
 
-      const gradient = ctx.createLinearGradient(0, 0, 0, height); gradient.addColorStop(0, "#4663a8"); gradient.addColorStop(.55, "#9cc9d8"); gradient.addColorStop(1, "#f0d6a7"); ctx.fillStyle = gradient; ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = "#ffd55c"; ctx.beginPath(); ctx.arc(width * .77 - cameraX.current * .025, height * .19, 68, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,.8)"; stars.forEach((star) => { const x = sx(star.x, .12); if (x > -4 && x < width + 4) { ctx.beginPath(); ctx.arc(x, star.y, star.r, 0, Math.PI * 2); ctx.fill(); } });
-      drawMountainLayer(height * .65, "#6178a1", .18, .85); drawMountainLayer(height * .71, "#516883", .32, 1); drawMountainLayer(height * .77, "#394e62", .52, .78);
-      const ground = height * .79; ctx.fillStyle = "#243843"; ctx.fillRect(0, ground, width, height - ground); ctx.strokeStyle = "rgba(245,240,223,.18)"; ctx.lineWidth = 2; for (let x = -(cameraX.current % 90); x < width; x += 90) { ctx.beginPath(); ctx.moveTo(x, ground); ctx.lineTo(x - 120, height); ctx.stroke(); } for (let y = ground + 30; y < height; y += 34) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
-      stops.forEach((stop, index) => drawLandmark(stop, index, time, ground));
-      drawPlayer(time, ground, moving);
-      frame = requestAnimationFrame(render);
+      if (playerRef.current) {
+        playerRef.current.style.left = `${player.x}%`;
+        playerRef.current.style.top = `${player.y}%`;
+        playerRef.current.dataset.moving = moving ? "true" : "false";
+        if (dx !== 0) playerRef.current.dataset.facing = dx < 0 ? "left" : "right";
+      }
+
+      if (planeRef.current) {
+        const planeWidth = planeRef.current.offsetWidth;
+        const planeHeight = planeRef.current.offsetHeight;
+        const cameraX = Math.max(window.innerWidth - planeWidth, Math.min(0, window.innerWidth / 2 - planeWidth * player.x / 100));
+        const cameraY = Math.max(window.innerHeight - planeHeight, Math.min(0, window.innerHeight / 2 - planeHeight * player.y / 100));
+        planeRef.current.style.transform = `translate3d(${cameraX}px, ${cameraY}px, 0)`;
+      }
+
+      let nearest: number | null = null;
+      let nearestDistance = 7.4;
+      quests.forEach((quest, index) => {
+        const distance = Math.hypot(quest.coordinates[0] - player.x, quest.coordinates[1] + 5 - player.y);
+        if (distance < nearestDistance) { nearestDistance = distance; nearest = index; }
+      });
+      if (nearest !== nearestRef.current) { nearestRef.current = nearest; callbacks.current.onNearQuest(nearest); }
+
+      shards.forEach((shard, index) => {
+        if (!collectedRef.current.has(index) && Math.hypot(shard.x - player.x, shard.y - player.y) < 2.4) callbacks.current.onCollect(index);
+      });
+      frame = requestAnimationFrame(update);
     };
+    frame = requestAnimationFrame(update);
+    return () => cancelAnimationFrame(frame);
+  }, [started]);
 
-    const click = (event: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect(); const worldX = event.clientX - rect.left + cameraX.current;
-      const index = stops.findIndex((stop) => Math.abs(stop.x - worldX) < 180);
-      if (index >= 0) onOpen(index);
-    };
+  const setDirection = (key: string, active: boolean) => {
+    if (active) { pressed.current.add(key); target.current = null; }
+    else pressed.current.delete(key);
+  };
 
-    resize(); frame = requestAnimationFrame(render); window.addEventListener("resize", resize); canvas.addEventListener("click", click);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("resize", resize); canvas.removeEventListener("click", click); };
-  }, [started, onArrive, onNear, onOpen]);
-
-  return <canvas ref={canvasRef} className="world-canvas" aria-label="Interactive portfolio journey" />;
+  return (
+    <div className="game-viewport">
+      <div className="world-plane" ref={planeRef}>
+        <div className="world-atmosphere" />
+        {quests.map((quest, index) => (
+          <button
+            key={quest.id}
+            className={`quest-node quest-${quest.id}`}
+            style={{ left: `${quest.coordinates[0]}%`, top: `${quest.coordinates[1]}%`, "--quest": quest.color } as React.CSSProperties}
+            type="button"
+            onClick={() => onOpenQuest(index)}
+          >
+            <i><span>{index === 0 ? "⌂" : index === 5 ? "✦" : `0${index}`}</span></i>
+            <b>{quest.name}</b><small>{quest.zone}</small>
+          </button>
+        ))}
+        {shards.map((shard, index) => !collected.has(index) && (
+          <button key={shard.label} className="skill-shard" style={{ left: `${shard.x}%`, top: `${shard.y}%` }} type="button" onClick={() => onCollect(index)} aria-label={`Collect ${shard.label}`}>
+            <i /><span>{shard.label}</span>
+          </button>
+        ))}
+        <div className="player" ref={playerRef} data-facing="right" data-moving="false">
+          <div className="drone"><i /><b /></div>
+          <div className="player-shadow" />
+          <div className="player-body"><i className="player-face"><b /><b /></i><span className="player-pack" /><span className="player-arm arm-left" /><span className="player-arm arm-right" /><span className="player-leg leg-left" /><span className="player-leg leg-right" /></div>
+          <span className="player-name">SAMEEN</span>
+        </div>
+      </div>
+      <div className="mobile-dpad" aria-label="Movement controls">
+        <button onPointerDown={() => setDirection("arrowup", true)} onPointerUp={() => setDirection("arrowup", false)} onPointerLeave={() => setDirection("arrowup", false)}><ArrowUp /></button>
+        <button onPointerDown={() => setDirection("arrowleft", true)} onPointerUp={() => setDirection("arrowleft", false)} onPointerLeave={() => setDirection("arrowleft", false)}><ChevronLeft /></button>
+        <button onPointerDown={() => setDirection("arrowdown", true)} onPointerUp={() => setDirection("arrowdown", false)} onPointerLeave={() => setDirection("arrowdown", false)}><ArrowUp className="down-arrow" /></button>
+        <button onPointerDown={() => setDirection("arrowright", true)} onPointerUp={() => setDirection("arrowright", false)} onPointerLeave={() => setDirection("arrowright", false)}><ChevronRight /></button>
+      </div>
+    </div>
+  );
 }
 
-function Dossier({ stop, index, onClose }: { stop: Stop; index: number; onClose: () => void }) {
-  const isContact = index === stops.length - 1;
+function QuestWindow({ quest, index, onClose }: { quest: Quest; index: number; onClose: () => void }) {
+  const contact = quest.id === "beacon";
   return (
-    <motion.aside className="dossier" style={{ "--stop": stop.color } as React.CSSProperties} initial={{ opacity: 0, y: 80, rotate: 2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} exit={{ opacity: 0, y: 60, rotate: -2 }} transition={{ type: "spring", damping: 25, stiffness: 240 }}>
-      <button className="dossier-close" type="button" onClick={onClose}><X size={17} /></button>
-      <div className="dossier-number">{String(index).padStart(2, "0")}</div>
-      <div className="dossier-copy">
-        <p>{stop.key} / {stop.type}</p><h2>{stop.title}</h2><blockquote>{stop.story}</blockquote>
-        <div className="dossier-metric"><span>RECORDED SIGNAL</span><strong>{stop.metric}</strong></div>
-        <div className="dossier-stack">{stop.stack.map((item) => <span key={item}>{item}</span>)}</div>
-        {stop.href && <a className="dossier-action" href={stop.href} target="_blank" rel="noopener noreferrer">OPEN REPOSITORY <ArrowUpRight size={17} /></a>}
-        {index === 0 && <a className="dossier-action" href="/Resume%20-%20Sameen%20Shaik.pdf" download>TAKE RESUME <ArrowDownToLine size={17} /></a>}
-        {isContact && <div className="signal-links"><a href="mailto:sameenshaik17@outlook.com"><Mail /> EMAIL</a><a href="https://github.com/Sameen-Shaik" target="_blank" rel="noopener noreferrer"><Github /> GITHUB</a><a href="https://www.linkedin.com/in/muhammad-sameen-shaik-b937b43a2/" target="_blank" rel="noopener noreferrer"><Linkedin /> LINKEDIN</a></div>}
+    <motion.aside className="quest-window" style={{ "--quest": quest.color } as React.CSSProperties} initial={{ opacity: 0, scale: .82, y: 60 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: .9, y: 40 }} transition={{ type: "spring", damping: 24, stiffness: 260 }}>
+      <div className="quest-window-bar"><span>DISCOVERY LOG / {String(index).padStart(2, "0")}</span><button type="button" onClick={onClose}><X /></button></div>
+      <div className="quest-emblem"><i>{index === 0 ? "SS" : index === 5 ? "@" : `0${index}`}</i><span>QUEST<br />DISCOVERED</span></div>
+      <div className="quest-content"><p>{quest.zone}</p><h2>{quest.title}</h2><h3>{quest.subtitle}</h3><blockquote>{quest.story}</blockquote><div className="quest-reward"><span>RECORDED RESULT</span><strong>{quest.metric}</strong></div><div className="quest-stack">{quest.stack.map((item) => <span key={item}>{item}</span>)}</div>
+        {quest.href && <a className="quest-action" href={quest.href} target="_blank" rel="noopener noreferrer">INSPECT SOURCE <ArrowUpRight /></a>}
+        {index === 0 && <a className="quest-action" href="/Resume%20-%20Sameen%20Shaik.pdf" download>DOWNLOAD PLAYER CARD <ArrowDownToLine /></a>}
+        {contact && <div className="contact-actions"><a href="mailto:sameenshaik17@outlook.com"><Mail /> EMAIL</a><a href="https://github.com/Sameen-Shaik" target="_blank" rel="noopener noreferrer"><Github /> GITHUB</a><a href="https://www.linkedin.com/in/muhammad-sameen-shaik-b937b43a2/" target="_blank" rel="noopener noreferrer"><Linkedin /> LINKEDIN</a></div>}
       </div>
     </motion.aside>
   );
@@ -310,22 +291,27 @@ function Dossier({ stop, index, onClose }: { stop: Stop; index: number; onClose:
 
 export default function Experience() {
   const [started, setStarted] = useState(false);
-  const [near, setNear] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [nearQuest, setNearQuest] = useState<number | null>(0);
+  const [openQuest, setOpenQuest] = useState<number | null>(null);
   const [travelTarget, setTravelTarget] = useState<number | null>(null);
+  const [visited, setVisited] = useState<Set<number>>(new Set());
+  const [collected, setCollected] = useState<Set<number>>(new Set());
+  const [mapOpen, setMapOpen] = useState(false);
 
-  const openStop = (index: number) => { setSelected(index); setNear(index); };
-  const travel = (index: number) => { setStarted(true); setSelected(null); setTravelTarget(index); };
+  const inspect = (index: number) => { setOpenQuest(index); setVisited((current) => new Set(current).add(index)); };
+  const collect = (index: number) => setCollected((current) => current.has(index) ? current : new Set(current).add(index));
+  const travel = (index: number) => { setStarted(true); setOpenQuest(null); setTravelTarget(index); setMapOpen(false); };
 
   return (
-    <main className="journey">
-      <CanvasWorld started={started} travelTarget={travelTarget} onArrive={(index) => { setTravelTarget(null); setNear(index); }} onNear={setNear} onOpen={openStop} />
-      <header className="journey-header"><button type="button" onClick={() => travel(0)}><i>SS</i><span>SAMEEN&apos;S<br />BUILD QUEST</span></button><p>ML ENGINEER / SYSTEMS BUILDER<br />KARLSKRONA, SWEDEN</p><div><b>{String(near).padStart(2, "0")}</b><span>{stops[near].key}</span></div></header>
-      <AnimatePresence>{!started && <motion.section className="start-screen" exit={{ clipPath: "inset(0 0 100% 0)" }} transition={{ duration: .7, ease: [0.76,0,.24,1] }}><div className="start-mark">SS</div><p>AN INTERACTIVE PORTFOLIO JOURNEY</p><h1>BUILD<br />QUEST</h1><blockquote>Walk through four machine learning systems and the thinking behind them.</blockquote><button type="button" onClick={() => setStarted(true)}>BEGIN JOURNEY <ArrowRight /></button><small>ARROW KEYS / A D TO MOVE · SPACE TO JUMP · E TO OPEN</small></motion.section>}</AnimatePresence>
-      {started && selected === null && <button className="open-prompt" type="button" onClick={() => openStop(near)}><span>PRESS E</span> INSPECT {stops[near].key}</button>}
-      <AnimatePresence>{selected !== null && <Dossier stop={stops[selected]} index={selected} onClose={() => setSelected(null)} />}</AnimatePresence>
-      <nav className="route-nav" aria-label="Fast travel"><button type="button" onClick={() => travel(Math.max(0, near - 1))}><ArrowLeft /></button><div>{stops.map((stop, index) => <button key={stop.key} type="button" className={near === index ? "active" : ""} onClick={() => travel(index)}><i>{String(index).padStart(2, "0")}</i><span>{stop.short}</span></button>)}</div><button type="button" onClick={() => travel(Math.min(stops.length - 1, near + 1))}><ArrowRight /></button></nav>
-      <div className="journey-help">WALK <b>← →</b><span>JUMP <b>SPACE</b></span></div>
+    <main className="adventure">
+      <GameWorld started={started} travelTarget={travelTarget} onArrive={() => setTravelTarget(null)} onNearQuest={setNearQuest} onOpenQuest={inspect} onCollect={collect} collected={collected} />
+      <header className="game-hud"><div className="player-card"><i>SS</i><span><b>SAMEEN</b><small>ML ENGINEER · LVL 26</small></span><em><u /></em></div><div className="quest-status"><span>WORLD PROGRESS</span><div>{quests.slice(1,5).map((quest, index) => <i key={quest.id} className={visited.has(index + 1) ? "complete" : ""} />)}</div><b>{visited.size}/6 NODES</b></div><div className="shard-count"><i>◆</i><span><b>{collected.size}/{shards.length}</b><small>SKILL SHARDS</small></span></div></header>
+      <AnimatePresence>{!started && <motion.section className="game-intro" exit={{ opacity: 0, scale: 1.15, filter: "blur(18px)" }} transition={{ duration: .75 }}><div className="intro-logo"><i>SS</i><span>THE BUILD<br />ISLANDS</span></div><p>AN INTERACTIVE PORTFOLIO ADVENTURE</p><h1>ENTER THE<br /><b>WORLD.</b></h1><blockquote>Explore six zones. Discover four builds. Collect the tools that made them possible.</blockquote><button type="button" onClick={() => setStarted(true)}>START ADVENTURE <ArrowUpRight /></button><small>MOVE WITH WASD / ARROWS · INTERACT WITH E · OR CLICK ANY QUEST NODE</small></motion.section>}</AnimatePresence>
+      {started && nearQuest !== null && openQuest === null && <button className="interact-prompt" type="button" onClick={() => inspect(nearQuest)}><i>E</i><span>EXPLORE</span><b>{quests[nearQuest].name}</b></button>}
+      <AnimatePresence>{openQuest !== null && <QuestWindow quest={quests[openQuest]} index={openQuest} onClose={() => setOpenQuest(null)} />}</AnimatePresence>
+      <button className="map-toggle" type="button" onClick={() => setMapOpen(!mapOpen)}><Map /> WORLD MAP</button>
+      <AnimatePresence>{mapOpen && <motion.nav className="world-map" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}><div className="map-title"><span>FAST TRAVEL</span><button type="button" onClick={() => setMapOpen(false)}><X /></button></div>{quests.map((quest, index) => <button type="button" key={quest.id} onClick={() => travel(index)} className={visited.has(index) ? "visited" : ""}><i style={{ background: quest.color }}>{String(index).padStart(2, "0")}</i><span><b>{quest.name}</b><small>{quest.zone}</small></span><em>{visited.has(index) ? "DISCOVERED" : "TRAVEL"}</em></button>)}</motion.nav>}</AnimatePresence>
+      <div className="control-hint"><span>MOVE <b>WASD</b></span><span>INTERACT <b>E</b></span><span>CLICK NODES TO INSPECT</span></div>
     </main>
   );
 }
