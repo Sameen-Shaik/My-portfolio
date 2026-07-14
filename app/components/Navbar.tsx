@@ -1,15 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Menu, X, Github, Linkedin, FileDown } from "lucide-react";
-// import { Menu, X, Github, Linkedin } from "lucide-react";
+import { useEffect, useState } from "react";
+import { FileDown, Github, Linkedin, Menu, X } from "lucide-react";
 
 const navLinks = [
   { name: "Home", href: "#home" },
+  { name: "Work", href: "#projects" },
+  { name: "Stack", href: "#skills" },
   { name: "About", href: "#about" },
-  { name: "Skills", href: "#skills" },
-  { name: "Projects", href: "#projects" },
-  { name: "Education", href: "#education" },
+  { name: "Track", href: "#education" },
   { name: "Contact", href: "#contact" },
 ];
 
@@ -20,143 +19,108 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-      
-      // Determine active section
-      const sections = navLinks.map(link => link.href.replace("#", ""));
+      setScrolled(window.scrollY > 32);
+
+      const sections = [...navLinks.map((link) => link.href.replace("#", ""))];
       for (const section of sections.reverse()) {
         const element = document.getElementById(section);
         if (element) {
           const rect = element.getBoundingClientRect();
-          if (rect.top <= 100) {
+          if (rect.top <= 140) {
             setActiveSection(section);
             break;
           }
         }
       }
     };
+
+    handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled ? "py-3" : "py-5"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className={`flex items-center justify-between rounded-2xl px-6 py-3 transition-all duration-500 ${
-          scrolled ? "glass-strong" : "bg-transparent"
-        }`}>
-          {/* Logo */}
-          <a href="#home" className="relative group">
-            <span className="text-xl font-bold text-white tracking-tight">
-              Sameen<span className="text-accent">Shaik</span>
-            </span>
-            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent transition-all duration-300 group-hover:w-full" />
+    <nav className="fixed left-0 right-0 top-0 z-50 py-4 transition-all duration-500">
+      <div className="section-wrap">
+        <div
+          className={`flex items-center justify-between rounded-full px-5 py-3 transition-all duration-500 ${
+            scrolled
+              ? "glass-panel border-[rgba(121,230,255,0.14)]"
+              : "bg-transparent"
+          }`}
+        >
+          <a href="#home" className="font-display text-lg tracking-[0.28em] text-white">
+            SAMEEN<span className="text-cyan">/LAB</span>
           </a>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden items-center gap-1 md:flex">
             {navLinks.map((link) => {
               const isActive = activeSection === link.href.replace("#", "");
               return (
                 <a
                   key={link.name}
                   href={link.href}
-                  className={`relative px-4 py-2 text-sm font-medium transition-colors ${
-                    isActive ? "text-white" : "text-muted hover:text-white"
+                  className={`rounded-full px-4 py-2 text-sm uppercase tracking-[0.18em] transition-all duration-300 ${
+                    isActive
+                      ? "bg-[rgba(121,230,255,0.12)] text-white"
+                      : "text-[color:var(--muted)] hover:text-white"
                   }`}
                 >
                   {link.name}
-                  {isActive && (
-                    <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-accent" />
-                  )}
                 </a>
               );
             })}
           </div>
 
-          {/* Desktop CTA */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden items-center gap-3 md:flex">
             <a
               href="https://github.com/Sameen-Shaik"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted hover:text-accent transition-colors"
+              className="rounded-full border border-[rgba(121,230,255,0.12)] p-2 text-[color:var(--muted)] transition-colors hover:text-cyan"
             >
-              <Github size={18} />
+              <Github size={16} />
             </a>
             <a
               href="https://www.linkedin.com/in/muhammad-sameen-shaik-b937b43a2/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted hover:text-accent transition-colors"
+              className="rounded-full border border-[rgba(121,230,255,0.12)] p-2 text-[color:var(--muted)] transition-colors hover:text-cyan"
             >
-              <Linkedin size={18} />
+              <Linkedin size={16} />
             </a>
-
-            {/* Resume Button */}
             <a
               href="/Resume%20-%20Sameen%20Shaik.pdf"
               download
-              className="flex items-center gap-2 px-4 py-2 text-muted hover:text-accent text-sm font-semibold rounded-lg hover:bg-white/5 transition-colors border border-white/10"
+              className="cta-secondary px-4 py-2 text-sm"
             >
               <FileDown size={16} />
               Resume
             </a>
-            <a
-              href="#contact"
-              className="px-4 py-2 bg-accent/10 text-accent text-sm font-semibold rounded-lg hover:bg-accent/20 transition-colors border border-accent/20"
-            >
-              Let&apos;s Talk
-            </a>
           </div>
 
-          {/* Mobile Menu Button */}
           <button
-            className="md:hidden text-white hover:text-accent transition-colors"
+            className="text-white md:hidden"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
           >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
+            {isOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
 
-        {/* Mobile Menu */}
         {isOpen && (
-          <div className="md:hidden mt-2 glass-strong rounded-xl p-4 animate-scale-in">
-            <div className="flex flex-col space-y-1">
+          <div className="glass-panel mt-3 rounded-[28px] p-4 md:hidden">
+            <div className="flex flex-col gap-2">
               {navLinks.map((link) => (
                 <a
                   key={link.name}
                   href={link.href}
-                  className="text-muted hover:text-white hover:bg-white/5 transition-colors text-sm font-medium px-4 py-3 rounded-lg"
+                  className="rounded-2xl px-4 py-3 text-sm uppercase tracking-[0.18em] text-[color:var(--muted)] transition-colors hover:bg-[rgba(121,230,255,0.08)] hover:text-white"
                   onClick={() => setIsOpen(false)}
                 >
                   {link.name}
                 </a>
               ))}
-            </div>
-            <div className="mt-4 pt-4 border-t border-white/10 space-y-2">
-              {/* Resume Button */}
-              <a
-                href="/Resume%20-%20Sameen%20Shaik.pdf"
-                download
-                className="flex items-center justify-center gap-2 w-full px-4 py-3 text-muted hover:text-accent hover:bg-white/5 transition-colors text-sm font-medium rounded-lg border border-white/10"
-                onClick={() => setIsOpen(false)}
-              >
-                <FileDown size={16} />
-                Download Resume
-              </a>
-              <a
-                href="#contact"
-                className="block w-full text-center px-4 py-3 bg-accent text-surface font-semibold rounded-lg"
-                onClick={() => setIsOpen(false)}
-              >
-                Let&apos;s Talk
-              </a>
             </div>
           </div>
         )}

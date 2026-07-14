@@ -1,7 +1,4 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import { Mail, Github, Linkedin, MapPin, Phone, ArrowUpRight, Send } from "lucide-react";
+import { ArrowUpRight, Github, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 
 const contactInfo = [
   {
@@ -24,7 +21,7 @@ const contactInfo = [
   },
 ];
 
-const socialLinks = [
+const socials = [
   {
     icon: Github,
     label: "GitHub",
@@ -34,179 +31,126 @@ const socialLinks = [
   {
     icon: Linkedin,
     label: "LinkedIn",
-    value: "Connect with me",
+    value: "Muhammad Sameen Shaik",
     href: "https://www.linkedin.com/in/muhammad-sameen-shaik-b937b43a2/",
   },
 ];
 
 export default function Contact() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <section id="contact" ref={sectionRef} className="py-24 relative overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 grid-bg opacity-20" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-accent/5 rounded-full blur-[200px]" />
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className={`text-center mb-16 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="h-px w-8 bg-accent" />
-            <p className="text-accent text-sm font-semibold tracking-wider uppercase">Get In Touch</p>
-            <div className="h-px w-8 bg-accent" />
-          </div>
-          <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tight mb-4">
-            Let&apos;s Work <span className="text-gradient">Together</span>
-          </h2>
-          <p className="text-muted max-w-xl mx-auto">
-            Open to opportunities in Data Science, Machine Learning, and AI Engineering roles
-          </p>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-8 max-w-5xl mx-auto">
-          {/* Contact Cards */}
-          <div className={`space-y-4 transition-all duration-700 delay-200 ${isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8'}`}>
-            <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-3">
-              <Send className="w-5 h-5 text-accent" />
-              Contact Info
-            </h3>
-            
-            {contactInfo.map((item, index) => (
-              <div
-                key={item.label}
-                className="group glass rounded-xl p-5 flex items-center gap-4 card-hover"
-              >
-                <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center flex-shrink-0 group-hover:bg-accent/20 transition-colors">
-                  <item.icon className="text-accent" size={22} />
-                </div>
-                <div className="flex-grow">
-                  <p className="text-xs text-muted uppercase tracking-wider mb-1">{item.label}</p>
-                  {item.href ? (
-                    <a
-                      href={item.href}
-                      className="text-white hover:text-accent transition-colors font-medium"
-                    >
-                      {item.value}
-                    </a>
-                  ) : (
-                    <p className="text-white font-medium">{item.value}</p>
-                  )}
-                </div>
-                {item.href && (
-                  <ArrowUpRight className="w-5 h-5 text-muted group-hover:text-accent transition-colors" />
-                )}
-              </div>
-            ))}
-
-            {/* Status Card */}
-            <div className="glass rounded-xl p-5 mt-6">
-              <div className="flex items-center gap-3 mb-3">
-                <span className="relative flex h-3 w-3">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
-                </span>
-                <span className="text-white font-medium">Available for work</span>
-              </div>
-              <p className="text-muted text-sm">
-                Currently open for full-time positions and freelance projects in ML/AI.
+    <section id="contact" className="relative py-24 sm:py-32">
+      <div className="section-wrap">
+        <div className="glass-panel relative overflow-hidden rounded-[40px] p-8 sm:p-12 lg:p-14">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(121,230,255,0.12),transparent_22%),radial-gradient(circle_at_bottom_left,rgba(255,111,180,0.12),transparent_22%)]" />
+          <div className="relative z-10 grid gap-10 lg:grid-cols-[1fr_0.92fr]">
+            <div>
+              <p className="section-kicker">Contact Channel</p>
+              <h2 className="mt-6 font-display text-5xl leading-[0.94] text-white sm:text-6xl">
+                If you want someone who cares about both the model and the system around it, let&apos;s talk.
+              </h2>
+              <p className="mt-6 max-w-2xl text-base leading-8 muted-copy">
+                I&apos;m open to machine learning engineering, applied AI, and data-heavy software
+                roles where the work needs depth, implementation quality, and visible ownership.
               </p>
-            </div>
-          </div>
 
-          {/* Social Links */}
-          <div className={`space-y-4 transition-all duration-700 delay-300 ${isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-8'}`}>
-            <h3 className="text-lg font-semibold text-white mb-6 flex items-center gap-3">
-              <Github className="w-5 h-5 text-accent" />
-              Online Presence
-            </h3>
-            
-            {socialLinks.map((item, index) => (
-              <a
-                key={item.label}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group glass rounded-xl p-5 flex items-center gap-4 card-hover"
-              >
-                <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center flex-shrink-0 group-hover:bg-accent/20 transition-colors">
-                  <item.icon className="text-accent" size={22} />
-                </div>
-                <div className="flex-grow">
-                  <p className="text-xs text-muted uppercase tracking-wider mb-1">{item.label}</p>
-                  <p className="text-white font-medium group-hover:text-accent transition-colors">
-                    {item.value}
-                  </p>
-                </div>
-                <ArrowUpRight className="w-5 h-5 text-muted group-hover:text-accent transition-colors" />
+              <a href="mailto:sameenshaik17@outlook.com" className="cta-primary mt-8">
+                Email me directly
+                <ArrowUpRight size={18} />
               </a>
-            ))}
+            </div>
 
-            {/* Quick CTA */}
-            <a 
-              href="mailto:sameenshaik17@outlook.com"
-              className="block w-full mt-6 py-4 bg-accent text-surface font-semibold rounded-xl text-center hover:glow-accent transition-all duration-300"
-            >
-              Send Me an Email
-            </a>
+            <div className="grid gap-4">
+              <div className="glass-panel-soft rounded-[30px] p-6">
+                <p className="text-xs uppercase tracking-[0.22em] text-[color:var(--muted)]">
+                  direct line
+                </p>
+                <div className="mt-5 space-y-4">
+                  {contactInfo.map((item) => (
+                    <div
+                      key={item.label}
+                      className="flex items-center gap-4 rounded-[24px] border border-[rgba(121,230,255,0.12)] bg-[rgba(255,255,255,0.03)] p-4"
+                    >
+                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[rgba(121,230,255,0.08)]">
+                        <item.icon className="text-cyan" size={18} />
+                      </div>
+                      <div>
+                        <p className="text-xs uppercase tracking-[0.18em] text-[color:var(--muted)]">
+                          {item.label}
+                        </p>
+                        {item.href ? (
+                          <a href={item.href} className="mt-1 block text-white">
+                            {item.value}
+                          </a>
+                        ) : (
+                          <p className="mt-1 text-white">{item.value}</p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="glass-panel-soft rounded-[30px] p-6">
+                <p className="text-xs uppercase tracking-[0.22em] text-[color:var(--muted)]">
+                  external nodes
+                </p>
+                <div className="mt-5 space-y-3">
+                  {socials.map((item) => (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between rounded-[24px] border border-[rgba(121,230,255,0.12)] bg-[rgba(255,255,255,0.03)] px-4 py-4 transition-colors hover:border-[rgba(121,230,255,0.28)]"
+                    >
+                      <div className="flex items-center gap-3">
+                        <item.icon className="text-cyan" size={18} />
+                        <div>
+                          <p className="text-sm font-medium text-white">{item.label}</p>
+                          <p className="text-sm muted-copy">{item.value}</p>
+                        </div>
+                      </div>
+                      <ArrowUpRight className="text-cyan" size={18} />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Footer */}
-      <footer className="mt-24 pt-8 border-t border-white/5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <span className="text-xl font-bold text-white">Sameen</span>
-              <span className="text-accent">.</span>
-            </div>
-            <p className="text-muted text-sm">
-              © {new Date().getFullYear()} Shaik Mahammed Sameen. Crafted with care.
-            </p>
-            <div className="flex items-center gap-4">
-              <a
-                href="https://github.com/Sameen-Shaik"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted hover:text-accent transition-colors"
-              >
-                <Github size={18} />
-              </a>
-              <a
-                href="https://www.linkedin.com/in/muhammad-sameen-shaik-b937b43a2/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-muted hover:text-accent transition-colors"
-              >
-                <Linkedin size={18} />
-              </a>
-              <a
-                href="mailto:sameenshaik17@outlook.com"
-                className="text-muted hover:text-accent transition-colors"
-              >
-                <Mail size={18} />
-              </a>
-            </div>
+      <footer className="section-wrap mt-10 pb-10">
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-[rgba(121,230,255,0.1)] pt-6 md:flex-row">
+          <div className="font-display text-xl tracking-[0.24em] text-white">
+            SAMEEN<span className="text-cyan">/LAB</span>
+          </div>
+          <p className="text-sm muted-copy">
+            © {new Date().getFullYear()} Sameen Shaik. Built as a motion-first portfolio system.
+          </p>
+          <div className="flex items-center gap-3">
+            <a
+              href="https://github.com/Sameen-Shaik"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-[rgba(121,230,255,0.12)] p-2 text-[color:var(--muted)] transition-colors hover:text-cyan"
+            >
+              <Github size={16} />
+            </a>
+            <a
+              href="https://www.linkedin.com/in/muhammad-sameen-shaik-b937b43a2/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-[rgba(121,230,255,0.12)] p-2 text-[color:var(--muted)] transition-colors hover:text-cyan"
+            >
+              <Linkedin size={16} />
+            </a>
+            <a
+              href="mailto:sameenshaik17@outlook.com"
+              className="rounded-full border border-[rgba(121,230,255,0.12)] p-2 text-[color:var(--muted)] transition-colors hover:text-cyan"
+            >
+              <Mail size={16} />
+            </a>
           </div>
         </div>
       </footer>

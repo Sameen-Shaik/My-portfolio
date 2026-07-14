@@ -1,185 +1,183 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ArrowDownRight, Github, Linkedin, Mail, Sparkles } from "lucide-react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
+import { useRef } from "react";
+
+const nodes = [
+  { label: "forecast systems", orbit: "top-0 left-1/2", delay: 0 },
+  { label: "rag pipelines", orbit: "bottom-6 right-3", delay: 1.2 },
+  { label: "cv workflows", orbit: "left-6 top-2/3", delay: 0.6 },
+];
 
 export default function Hero() {
-  const [mounted, setMounted] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const y = useTransform(scrollYProgress, [0, 1], [0, 180]);
+  const opacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.35]);
 
   return (
-    <section
-      id="home"
-      className="min-h-screen flex items-center relative overflow-hidden noise-bg"
-    >
-      {/* Animated Grid Background */}
-      <div className="absolute inset-0 grid-bg opacity-50" />
-      
-      {/* Gradient Orbs */}
-      <div className="absolute top-20 left-10 w-72 h-72 bg-accent/10 rounded-full blur-[100px] animate-float" />
-      <div className="absolute bottom-20 right-10 w-96 h-96 bg-amber-600/10 rounded-full blur-[120px] animate-float" style={{ animationDelay: "-3s" }} />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent/5 rounded-full blur-[150px]" />
+    <section ref={ref} id="home" className="relative overflow-hidden pt-28">
+      <div className="absolute inset-0">
+        <div className="absolute left-[10%] top-32 h-56 w-56 rounded-full bg-cyan/20 blur-[120px] animate-drift" />
+        <div className="absolute right-[8%] top-40 h-72 w-72 rounded-full bg-violet/20 blur-[140px] animate-drift-slow" />
+        <div className="absolute bottom-8 left-1/3 h-64 w-64 rounded-full bg-orange/15 blur-[140px] animate-pulsebeam" />
+      </div>
 
-      {/* Content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-24">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left Column - Main Content */}
-          <div className={`space-y-8 transition-all duration-1000 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border-accent/20">
-              <Sparkles className="w-4 h-4 text-accent" />
-              <span className="text-sm text-muted-light">Available for opportunities</span>
+      <div className="section-wrap relative z-10 pb-24 pt-12 lg:pb-32">
+        <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
+          <motion.div style={{ y, opacity }} className="space-y-8">
+            <div className="signal-chip">
+              <span className="h-2 w-2 rounded-full bg-cyan shadow-[0_0_14px_#79e6ff]" />
+              available for ml engineering roles
             </div>
 
-            {/* Name with gradient */}
-            <div className="space-y-2">
-              <p className="text-muted text-lg">Hello, I&apos;m</p>
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight">
-                <span className="block text-white">Shaik</span>
-                <span className="block text-gradient-animate">Muhammad Sameen</span>
+            <div className="max-w-4xl space-y-6">
+              <p className="section-kicker">Machine Learning Engineer · Systems Builder</p>
+              <h1 className="display-hero text-5xl leading-[0.92] sm:text-6xl lg:text-[6.8rem]">
+                Not a portfolio theme.
+                <span className="mt-2 block neon-text">A machine room for my work.</span>
               </h1>
-            </div>
-
-            {/* Title */}
-            <div className="flex items-center gap-4">
-              <div className="h-px w-12 bg-accent" />
-              <p className="text-xl md:text-2xl text-muted-light">
-                Data Scientist & ML Engineer
+              <p className="max-w-2xl text-lg leading-8 text-[color:var(--muted)] sm:text-xl">
+                I build applied AI products with visible structure: data pipelines,
+                deployment-minded backends, retrieval systems, and models that connect
+                to real interfaces instead of ending as screenshots.
               </p>
             </div>
 
-            {/* Description */}
-            <p className="text-muted text-lg max-w-lg leading-relaxed">
-              Building end-to-end ML and AI systems—from data preprocessing to model deployment. 
-              Focused on solving real-world problems with scalable architectures.
-            </p>
-
-            {/* CTA Buttons */}
-            <div className="flex flex-wrap items-center gap-4 pt-4">
-              <a
-                href="#projects"
-                className="group relative px-8 py-4 bg-accent text-surface font-semibold rounded-lg overflow-hidden transition-all duration-300 hover:glow-accent"
-              >
-                <span className="relative z-10 flex items-center gap-2">
-                  Explore Work
-                  <ArrowDownRight className="w-4 h-4 group-hover:translate-x-1 group-hover:translate-y-1 transition-transform" />
-                </span>
+            <div className="flex flex-wrap items-center gap-4">
+              <a href="#projects" className="cta-primary">
+                Enter the work
+                <ArrowDownRight size={18} />
               </a>
-              <a
-                href="#contact"
-                className="px-8 py-4 border border-white/10 text-white font-semibold rounded-lg hover:bg-white/5 transition-all duration-300"
-              >
-                Get in Touch
+              <a href="#contact" className="cta-secondary">
+                Build with me
+                <ArrowUpRight size={18} />
               </a>
             </div>
 
-            {/* Stats Row */}
-            <div className="flex gap-8 pt-6 border-t border-white/5">
-              <div>
-                <p className="text-2xl font-bold text-white">10 Months+</p>
-                <p className="text-sm text-muted">of Consistent ML Practice</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-white">10+</p>
-                <p className="text-sm text-muted">Projects</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-white">6+</p>
-                <p className="text-sm text-muted">ML Models</p>
-              </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {[
+                { value: "10+", label: "systems shipped" },
+                { value: "163K+", label: "rows modeled" },
+                { value: "97%", label: "best accuracy" },
+              ].map((stat) => (
+                <div key={stat.label} className="glass-panel-soft rounded-[26px] p-5">
+                  <p className="text-3xl font-semibold text-white">{stat.value}</p>
+                  <p className="mt-2 text-xs uppercase tracking-[0.22em] text-[color:var(--muted)]">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
             </div>
-          </div>
+          </motion.div>
 
-          {/* Right Column - Visual Element */}
-          <div className={`hidden lg:block relative transition-all duration-1000 delay-300 ${mounted ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-10'}`}>
-            {/* Abstract Code Visualization */}
-            <div className="relative">
-              {/* Main Circle */}
-              <div className="w-80 h-80 mx-auto relative">
-                {/* Rotating Ring */}
-                <div className="absolute inset-0 border border-accent/20 rounded-full animate-spin-slow" />
-                <div className="absolute inset-4 border border-dashed border-white/10 rounded-full animate-spin-slow" style={{ animationDirection: 'reverse', animationDuration: '30s' }} />
-                
-                {/* Inner Content */}
-                <div className="absolute inset-8 glass-strong rounded-full flex items-center justify-center glow-accent">
-                  <div className="text-center">
-                    <div className="text-5xl font-bold text-gradient mb-2">ML</div>
-                    <div className="text-sm text-muted">Engineer</div>
+          <div className="perspective-strong relative min-h-[560px]">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, rotateX: 18 }}
+              animate={{ opacity: 1, scale: 1, rotateX: 0 }}
+              transition={{ duration: 0.9, ease: "easeOut" }}
+              className="preserve-3d relative mx-auto h-[560px] w-full max-w-[560px]"
+            >
+              <div className="orbital-ring absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full animate-spin-slow" />
+              <div className="orbital-ring absolute left-1/2 top-1/2 h-[320px] w-[320px] -translate-x-1/2 -translate-y-1/2 rounded-full animate-spin-reverse" />
+
+              {nodes.map((node) => (
+                <motion.div
+                  key={node.label}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: [0, -8, 0] }}
+                  transition={{
+                    delay: node.delay,
+                    duration: 6,
+                    repeat: Infinity,
+                    repeatType: "mirror",
+                  }}
+                  className={`glass-panel-soft absolute ${node.orbit} rounded-full px-4 py-2 text-xs uppercase tracking-[0.2em] text-cyan`}
+                >
+                  {node.label}
+                </motion.div>
+              ))}
+
+              <motion.div
+                animate={{ rotateY: 360, rotateX: [12, 18, 12] }}
+                transition={{ rotateY: { duration: 18, repeat: Infinity, ease: "linear" }, rotateX: { duration: 6, repeat: Infinity, repeatType: "mirror" } }}
+                className="absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 preserve-3d"
+              >
+                <div className="glass-panel absolute inset-0 rounded-[28px] border-[rgba(121,230,255,0.18)]" style={{ transform: "translateZ(72px)" }} />
+                <div className="glass-panel absolute inset-0 rounded-[28px] border-[rgba(255,155,94,0.18)]" style={{ transform: "rotateY(90deg) translateZ(72px)" }} />
+                <div className="glass-panel absolute inset-0 rounded-[28px] border-[rgba(133,117,255,0.18)]" style={{ transform: "rotateX(90deg) translateZ(72px)" }} />
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, x: 40, y: 40 }}
+                animate={{ opacity: 1, x: 0, y: [0, -10, 0] }}
+                transition={{ duration: 7, repeat: Infinity, repeatType: "mirror" }}
+                className="glass-panel absolute right-0 top-10 w-56 rounded-[30px] p-5"
+                style={{ transform: "rotateY(-16deg) rotateX(8deg)" }}
+              >
+                <p className="text-xs uppercase tracking-[0.22em] text-[color:var(--muted)]">
+                  Active stack
+                </p>
+                <div className="mt-4 space-y-3">
+                  {["PyTorch", "XGBoost", "LangChain", "FastAPI"].map((item) => (
+                    <div
+                      key={item}
+                      className="rounded-2xl border border-[rgba(121,230,255,0.12)] bg-[rgba(255,255,255,0.03)] px-4 py-3 text-sm text-white"
+                    >
+                      {item}
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, x: -40, y: 20 }}
+                animate={{ opacity: 1, x: 0, y: [0, 8, 0] }}
+                transition={{ duration: 8, repeat: Infinity, repeatType: "mirror" }}
+                className="glass-panel absolute bottom-8 left-0 w-64 rounded-[30px] p-5 data-grid"
+                style={{ transform: "rotateY(18deg) rotateX(-10deg)" }}
+              >
+                <p className="text-xs uppercase tracking-[0.22em] text-[color:var(--muted)]">
+                  system profile
+                </p>
+                <div className="mt-6 grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-2xl font-semibold text-cyan">API</p>
+                    <p className="mt-1 text-xs uppercase tracking-[0.2em] text-[color:var(--muted)]">
+                      integration
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-2xl font-semibold text-orange">RAG</p>
+                    <p className="mt-1 text-xs uppercase tracking-[0.2em] text-[color:var(--muted)]">
+                      orchestration
+                    </p>
                   </div>
                 </div>
-
-                {/* Orbiting Dots */}
-                <div className="absolute inset-0 animate-spin-slow" style={{ animationDuration: '15s' }}>
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2 w-3 h-3 bg-accent rounded-full glow-accent" />
-                </div>
-                <div className="absolute inset-0 animate-spin-slow" style={{ animationDuration: '20s', animationDirection: 'reverse' }}>
-                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-2 w-2 h-2 bg-amber-400 rounded-full" />
-                </div>
-              </div>
-
-              {/* Floating Cards */}
-              <div className="absolute -left-8 top-1/4 glass rounded-lg p-3 animate-float" style={{ animationDelay: '0s' }}>
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded bg-accent/20 flex items-center justify-center">
-                    <span className="text-accent text-xs font-bold">Py</span>
-                  </div>
-                  <span className="text-sm text-muted-light">Python</span>
-                </div>
-              </div>
-
-              <div className="absolute -right-4 top-1/3 glass rounded-lg p-3 animate-float" style={{ animationDelay: '-2s' }}>
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded bg-accent/20 flex items-center justify-center">
-                    <span className="text-accent text-xs font-bold">DL</span>
-                  </div>
-                  <span className="text-sm text-muted-light">PyTorch</span>
-                </div>
-              </div>
-
-              <div className="absolute left-0 bottom-1/4 glass rounded-lg p-3 animate-float" style={{ animationDelay: '-4s' }}>
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded bg-accent/20 flex items-center justify-center">
-                    <span className="text-accent text-xs font-bold">AI</span>
-                  </div>
-                  <span className="text-sm text-muted-light">LangChain</span>
-                </div>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
           </div>
         </div>
 
-        {/* Bottom Social Links */}
-        <div className={`flex items-center gap-6 mt-16 pt-8 border-t border-white/5 transition-all duration-1000 delay-500 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
-          <span className="text-sm text-muted">Connect:</span>
-          <a
-            href="https://github.com/Sameen-Shaik"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-muted hover:text-accent transition-colors"
-          >
-            <Github size={20} />
+        <div className="mt-14 flex flex-wrap items-center gap-4 text-sm text-[color:var(--muted)]">
+          <span>Connect</span>
+          <a href="https://github.com/Sameen-Shaik" target="_blank" rel="noopener noreferrer" className="cta-secondary px-4 py-2 text-sm">
+            <Github size={16} />
+            GitHub
           </a>
-          <a
-            href="https://www.linkedin.com/in/muhammad-sameen-shaik-b937b43a2/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-muted hover:text-accent transition-colors"
-          >
-            <Linkedin size={20} />
+          <a href="https://www.linkedin.com/in/muhammad-sameen-shaik-b937b43a2/" target="_blank" rel="noopener noreferrer" className="cta-secondary px-4 py-2 text-sm">
+            <Linkedin size={16} />
+            LinkedIn
           </a>
-          <a
-            href="mailto:sameenshaik17@outlook.com"
-            className="text-muted hover:text-accent transition-colors"
-          >
-            <Mail size={20} />
+          <a href="mailto:sameenshaik17@outlook.com" className="cta-secondary px-4 py-2 text-sm">
+            <Mail size={16} />
+            Email
           </a>
-          <span className="ml-auto text-sm text-muted flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-            Karlskrona, Sweden
-          </span>
         </div>
       </div>
     </section>

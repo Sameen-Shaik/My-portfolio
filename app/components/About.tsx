@@ -1,160 +1,123 @@
-"use client";
+import { Brain, CircuitBoard, Radar, Sparkles, Workflow } from "lucide-react";
 
-import { useEffect, useRef, useState } from "react";
-import { Brain, Database, Code2, Terminal, Zap, Target, Layers } from "lucide-react";
-
-const highlights = [
+const pillars = [
   {
-    icon: Brain,
-    title: "ML & AI",
-    description: "Predictive modeling, deep learning, and feature engineering with proven results.",
-    color: "from-amber-500/20 to-orange-500/20",
+    title: "Systems before screenshots",
+    copy:
+      "I care about the invisible parts of ML work: pipelines, APIs, evaluation flow, and what happens after the model runs.",
+    icon: Workflow,
   },
   {
-    icon: Database,
-    title: "Data Engineering",
-    description: "Building robust pipelines and processing systems for large-scale datasets.",
-    color: "from-emerald-500/20 to-teal-500/20",
+    title: "Experiments with structure",
+    copy:
+      "Forecasting, defect detection, and retrieval tools all need different tradeoffs. I like that architecture work as much as the modeling itself.",
+    icon: Radar,
   },
   {
-    icon: Code2,
-    title: "Full-Stack",
-    description: "End-to-end system development from backend APIs to frontend interfaces.",
-    color: "from-blue-500/20 to-cyan-500/20",
-  },
-  {
-    icon: Terminal,
-    title: "Production",
-    description: "Deploying scalable ML solutions with Docker, REST APIs, and cloud infrastructure.",
-    color: "from-purple-500/20 to-pink-500/20",
+    title: "Product-aware engineering",
+    copy:
+      "I want the result to be usable by someone else, not just technically correct. That changes how I think about interfaces and delivery.",
+    icon: CircuitBoard,
   },
 ];
 
 export default function About() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <section id="about" ref={sectionRef} className="py-24 relative overflow-hidden">
-      {/* Background Elements */}
-      <div className="absolute inset-0 grid-bg opacity-30" />
-      <div className="absolute top-0 right-0 w-96 h-96 bg-accent/5 rounded-full blur-[150px]" />
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className={`mb-16 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <div className="flex items-center gap-3 mb-4">
-            <div className="h-px w-8 bg-accent" />
-            <p className="text-accent text-sm font-semibold tracking-wider uppercase">About Me</p>
+    <section id="about" className="relative py-24 sm:py-32">
+      <div className="section-wrap">
+        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
+          <div className="space-y-6">
+            <p className="section-kicker">Operating Model</p>
+            <h2 className="display-title text-4xl sm:text-5xl">
+              I&apos;m not optimizing for a pretty portfolio. I&apos;m optimizing for a stronger signal.
+            </h2>
+            <p className="max-w-md text-base leading-8 muted-copy">
+              This site is meant to feel closer to a control room than a resume page. That is
+              deliberate. It mirrors the kind of work I want to do: technical, layered,
+              motion-rich, and visibly engineered.
+            </p>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
-            Building intelligent<br />
-            <span className="text-gradient">systems at scale</span>
-          </h2>
-        </div>
 
-        {/* Bento Grid Layout */}
-        <div className="grid lg:grid-cols-3 gap-6">
-          {/* Main Bio Card - Spans 2 columns */}
-          <div className={`lg:col-span-2 glass rounded-2xl p-8 transition-all duration-700 delay-100 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-            <div className="flex items-start gap-4 mb-6">
-              <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center">
-                <Target className="w-6 h-6 text-accent" />
-              </div>
-              <div>
-                <h3 className="text-xl font-semibold text-white mb-1">Professional Focus</h3>
-                <p className="text-muted text-sm">Data Scientist & Machine Learning Engineer</p>
+          <div className="space-y-6">
+            <div className="glass-panel relative overflow-hidden rounded-[34px] p-8 sm:p-10">
+              <div className="absolute right-6 top-6 h-32 w-32 rounded-full bg-cyan/10 blur-3xl" />
+              <div className="relative z-10 grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
+                <div>
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[rgba(121,230,255,0.1)]">
+                    <Brain className="text-cyan" size={22} />
+                  </div>
+                  <h3 className="font-display text-3xl leading-tight text-white">
+                    Building ML systems that hold up outside a notebook.
+                  </h3>
+                </div>
+                <div className="space-y-4 text-base leading-8 muted-copy">
+                  <p>
+                    I&apos;m currently studying computer science at Blekinge Institute of Technology
+                    while building projects that connect modeling, backend implementation, and
+                    user-facing delivery.
+                  </p>
+                  <p>
+                    The interesting part for me is where experimentation meets engineering
+                    discipline. That intersection is where useful AI products actually start.
+                  </p>
+                </div>
               </div>
             </div>
-            
-            <div className="space-y-4 text-muted leading-relaxed">
-              <p>
-                I&apos;m a <span className="text-white font-medium">Data Scientist and Machine Learning Engineer</span> with hands-on experience building end-to-end ML and AI systems. My expertise spans the entire pipeline—from data preprocessing and feature engineering to model deployment and API integration.
-              </p>
-              <p>
-                I specialize in solving real-world problems using scalable architectures, with strong experience in predictive modeling, deep learning, and retrieval-augmented generation (RAG). I&apos;m known for writing clean, production-ready code and rapidly translating complex requirements into practical solutions.
-              </p>
-              <p>
-                Currently pursuing a dual degree in Computer Science at <span className="text-white font-medium">Blekinge Institute of Technology (BTH)</span> in Sweden, combining academic knowledge with practical industry skills.
-              </p>
-            </div>
 
-            {/* Quick Tags */}
-            <div className="flex flex-wrap gap-2 mt-6 pt-6 border-t border-white/5">
-              {["Python", "PyTorch", "Django", "PostgreSQL", "Docker"].map((tag) => (
-                <span key={tag} className="px-3 py-1 text-xs bg-white/5 text-muted-light rounded-full border border-white/5">
-                  {tag}
-                </span>
+            <div className="grid gap-4 md:grid-cols-3">
+              {pillars.map((pillar, index) => (
+                <article
+                  key={pillar.title}
+                  className="glass-panel-soft floating-card rounded-[28px] p-6"
+                  style={{
+                    transform: `rotateX(${index === 1 ? "-2deg" : "2deg"}) rotateY(${index === 2 ? "-5deg" : "5deg"})`,
+                  }}
+                >
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[rgba(255,255,255,0.04)]">
+                    <pillar.icon className="text-orange" size={20} />
+                  </div>
+                  <h3 className="text-lg font-semibold text-white">{pillar.title}</h3>
+                  <p className="mt-3 text-sm leading-7 muted-copy">{pillar.copy}</p>
+                </article>
               ))}
             </div>
+
+            <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
+              <div className="glass-panel-soft rounded-[30px] p-6">
+                <p className="text-xs uppercase tracking-[0.22em] text-[color:var(--muted)]">
+                  What I want more of
+                </p>
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {[
+                    "Model-backed product features",
+                    "Applied AI internal tools",
+                    "Forecasting and decision systems",
+                    "Backend-heavy ML integration",
+                  ].map((item) => (
+                    <div
+                      key={item}
+                      className="rounded-2xl border border-[rgba(121,230,255,0.12)] bg-[rgba(255,255,255,0.03)] px-4 py-4 text-sm text-white"
+                    >
+                      {item}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="glass-panel rounded-[30px] p-6">
+                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[rgba(255,111,180,0.12)]">
+                  <Sparkles className="text-pink" size={20} />
+                </div>
+                <p className="font-display text-2xl leading-tight text-white">
+                  Clean code matters more in ML than people like to admit.
+                </p>
+                <p className="mt-4 text-sm leading-7 muted-copy">
+                  Models change. Requirements change. Well-structured code is what keeps the
+                  whole system from turning brittle.
+                </p>
+              </div>
+            </div>
           </div>
-
-          {/* Stats Column */}
-          <div className="space-y-6">
-            {/* Experience Stat */}
-            <div className={`glass rounded-2xl p-6 transition-all duration-700 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-muted text-sm">Experience</span>
-                <Zap className="w-4 h-4 text-accent" />
-              </div>
-              <p className="text-4xl font-bold text-white">4<span className="text-accent">+</span></p>
-              <p className="text-muted text-sm mt-1">Years</p>
-            </div>
-
-            {/* Projects Stat */}
-            <div className={`glass rounded-2xl p-6 transition-all duration-700 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-muted text-sm">Projects</span>
-                <Layers className="w-4 h-4 text-accent" />
-              </div>
-              <p className="text-4xl font-bold text-white">10<span className="text-accent">+</span></p>
-              <p className="text-muted text-sm mt-1">Completed</p>
-            </div>
-
-            {/* CTA Card */}
-            <a 
-              href="#projects" 
-              className={`block glass rounded-2xl p-6 hover:bg-surface-hover transition-all duration-700 delay-400 group ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-            >
-              <p className="text-white font-semibold mb-1 group-hover:text-accent transition-colors">View My Work</p>
-              <p className="text-muted text-sm">Explore projects &rarr;</p>
-            </a>
-          </div>
-        </div>
-
-        {/* Highlights Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-          {highlights.map((item, index) => (
-            <div
-              key={item.title}
-              className={`glass rounded-xl p-6 card-hover group transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-              style={{ transitionDelay: `${(index + 5) * 100}ms` }}
-            >
-              <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${item.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
-                <item.icon className="text-white" size={20} />
-              </div>
-              <h3 className="text-white font-semibold mb-2">{item.title}</h3>
-              <p className="text-muted text-sm leading-relaxed">{item.description}</p>
-            </div>
-          ))}
         </div>
       </div>
     </section>

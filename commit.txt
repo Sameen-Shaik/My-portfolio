@@ -1,0 +1,10 @@
+refactor: implement modern dark theme with glassmorphism
+ 
+- Replace generic blue/purple with amber-accented charcoal palette
+- Add glass card components with backdrop blur and subtle borders
+- Implement animated grid background with floating gradient orbs
+- Add Intersection Observer scroll animations to all sections
+- Redesign hero with asymmetric layout and orbital visualization
+- Convert sections to bento grid layouts with staggered reveals
+- Update typography with tighter tracking and gradient text effects
+- Add hover glow effects and transition micro-interactions

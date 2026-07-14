@@ -1,145 +1,93 @@
-"use client";
+import { Brain, Cable, Code2, Database, PanelsTopLeft, Server } from "lucide-react";
 
-import { useEffect, useRef, useState } from "react";
-import { Code2, Database, Brain, Server, Layout, GitBranch } from "lucide-react";
-
-const skillCategories = [
+const capabilityMap = [
   {
-    title: "Programming",
+    title: "Core languages",
     icon: Code2,
-    skills: ["Python", "SQL", "Java", "C"],
-    color: "from-amber-500/20 to-yellow-500/20",
+    copy: "The language layer I use to move between analysis, backend logic, and product implementation.",
+    items: ["Python", "SQL", "Java", "C"],
   },
   {
-    title: "Data Science & ML",
+    title: "Modeling and analysis",
     icon: Brain,
-    skills: ["Pandas", "NumPy", "Scikit-learn", "XGBoost", "PyTorch", "Feature Engineering"],
-    color: "from-violet-500/20 to-purple-500/20",
+    copy: "The experimentation layer for regression, feature work, and deep learning pipelines.",
+    items: ["Pandas", "NumPy", "Scikit-learn", "XGBoost", "PyTorch", "Feature Engineering"],
   },
   {
-    title: "Generative AI & LLMs",
+    title: "Retrieval and LLM workflows",
     icon: Database,
-    skills: ["RAG", "LangChain", "Prompt Engineering", "Chroma", "Pinecone", "Embeddings"],
-    color: "from-emerald-500/20 to-teal-500/20",
+    copy: "The retrieval layer for embeddings, prompt orchestration, and conversational interfaces.",
+    items: ["RAG", "LangChain", "Prompt Engineering", "Chroma", "Pinecone", "Embeddings"],
   },
   {
-    title: "Backend & APIs",
+    title: "Backend and APIs",
     icon: Server,
-    skills: ["Django", "Flask", "FastAPI", "REST APIs"],
-    color: "from-blue-500/20 to-cyan-500/20",
+    copy: "The application layer where ML logic becomes accessible and testable.",
+    items: ["Django", "Flask", "FastAPI", "REST APIs"],
   },
   {
-    title: "Visualization & UI",
-    icon: Layout,
-    skills: ["Matplotlib", "Seaborn", "Streamlit", "Gradio"],
-    color: "from-pink-500/20 to-rose-500/20",
+    title: "Interfaces and visualization",
+    icon: PanelsTopLeft,
+    copy: "The display layer for dashboards, insights, and model interaction surfaces.",
+    items: ["Matplotlib", "Seaborn", "Streamlit", "Gradio"],
   },
   {
-    title: "Tools & Infrastructure",
-    icon: GitBranch,
-    skills: ["Git", "Docker", "Linux", "PostgreSQL", "SQLite", "Pytest"],
-    color: "from-orange-500/20 to-amber-500/20",
+    title: "Tooling and infrastructure",
+    icon: Cable,
+    copy: "The support layer that keeps work reproducible, deployable, and maintainable.",
+    items: ["Git", "Docker", "Linux", "PostgreSQL", "SQLite", "Pytest"],
   },
 ];
 
 export default function Skills() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1 }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <section id="skills" ref={sectionRef} className="py-24 relative overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 grid-bg opacity-20" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent/5 rounded-full blur-[150px]" />
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className={`mb-16 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <div className="flex items-center gap-3 mb-4">
-            <div className="h-px w-8 bg-accent" />
-            <p className="text-accent text-sm font-semibold tracking-wider uppercase">Technical Arsenal</p>
-          </div>
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-            <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
-              Tools &<br />
-              <span className="text-gradient">Technologies</span>
+    <section id="skills" className="relative py-24 sm:py-32">
+      <div className="section-wrap">
+        <div className="mb-12 grid gap-6 lg:grid-cols-[0.86fr_1.14fr]">
+          <div>
+            <p className="section-kicker">Capability Matrix</p>
+            <h2 className="display-title mt-5 text-4xl sm:text-5xl">
+              The stack is shown as layered capability, not a pile of badges.
             </h2>
-            <p className="text-muted max-w-md">
-              A comprehensive toolkit built through hands-on project experience and continuous learning in ML/AI.
-            </p>
           </div>
+          <p className="max-w-2xl text-base leading-8 muted-copy">
+            Each block has a role in the system: model, retrieval, backend, interface,
+            or infrastructure. That framing is more honest and more useful than a standard
+            skills cloud.
+          </p>
         </div>
 
-        {/* Skills Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {skillCategories.map((category, index) => (
-            <div
-              key={category.title}
-              className={`group relative glass rounded-2xl p-6 card-hover overflow-hidden transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-              style={{ transitionDelay: `${index * 100}ms` }}
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {capabilityMap.map((block, index) => (
+            <article
+              key={block.title}
+              className="glass-panel-soft floating-card rounded-[30px] p-6"
+              style={{
+                transform: `translateY(${index % 3 === 1 ? "12px" : "0px"}) rotateX(${index % 2 === 0 ? "4deg" : "-4deg"}) rotateY(${index % 2 === 0 ? "-4deg" : "4deg"})`,
+              }}
             >
-              {/* Hover Glow */}
-              <div className={`absolute inset-0 bg-gradient-to-br ${category.color} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
-              
-              <div className="relative z-10">
-                {/* Icon & Title */}
-                <div className="flex items-center gap-4 mb-5">
-                  <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${category.color} flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
-                    <category.icon className="text-white" size={24} />
-                  </div>
-                  <h3 className="text-white font-semibold text-lg">{category.title}</h3>
+              <div className="mb-5 flex items-start gap-4">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[rgba(121,230,255,0.08)]">
+                  <block.icon className="text-cyan" size={22} />
                 </div>
-
-                {/* Skills List */}
-                <div className="flex flex-wrap gap-2">
-                  {category.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="px-3 py-1.5 text-sm font-medium bg-white/5 text-muted-light rounded-lg border border-white/5 hover:border-accent/30 hover:bg-accent/5 transition-all duration-300"
-                    >
-                      {skill}
-                    </span>
-                  ))}
+                <div>
+                  <h3 className="text-lg font-semibold text-white">{block.title}</h3>
+                  <p className="mt-2 text-sm leading-7 muted-copy">{block.copy}</p>
                 </div>
               </div>
-            </div>
+
+              <div className="flex flex-wrap gap-2">
+                {block.items.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-[rgba(121,230,255,0.12)] bg-[rgba(255,255,255,0.03)] px-3 py-1.5 text-sm text-white"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </article>
           ))}
-        </div>
-
-        {/* Tech Stack Overview */}
-        <div className={`mt-12 glass rounded-2xl p-8 transition-all duration-700 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {[
-              { value: "4+", label: "Languages", icon: "01" },
-              { value: "20+", label: "Frameworks", icon: "02" },
-              { value: "15+", label: "Tools & Libs", icon: "03" },
-              { value: "3+", label: "Cloud Platforms", icon: "04" },
-            ].map((stat, index) => (
-              <div key={stat.label} className="text-center">
-                <span className="text-xs text-muted-dark mb-2 block">{stat.icon}</span>
-                <p className="text-3xl md:text-4xl font-bold text-white mb-1">{stat.value}</p>
-                <p className="text-sm text-muted">{stat.label}</p>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </section>
