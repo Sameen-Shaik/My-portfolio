@@ -152,6 +152,8 @@ function Studio({ setView }: { setView: (view: View) => void }) {
       </div>
       <div className="wall-poster poster-one"><span>MAKE<br />IT<br />REAL.</span></div>
       <div className="wall-poster poster-two"><span>ML<br />≠<br />MAGIC</span></div>
+      <div className="studio-clock"><i /><b /></div>
+      <div className="window-light" />
       <div className="hanging-wire" />
       <div className="lamp"><i /><span /><b /></div>
       <div className="plant"><span>{[0, 1, 2, 3, 4].map((leaf) => <i key={leaf} />)}</span><b /></div>
@@ -167,8 +169,58 @@ function Studio({ setView }: { setView: (view: View) => void }) {
         <Toolbox onOpen={() => setView("toolbox")} />
         <Phone onOpen={() => setView("contact")} />
         <div className="keyboard"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
+        <div className="mouse-pad"><i /></div>
+        <div className="sticky-note">SHIP IT<br />THEN<br />LEARN ↗</div>
         <div className="coffee"><span>SS</span><i /></div>
       </div>
+    </div>
+  );
+}
+
+function ProjectMachine({ index }: { index: number }) {
+  if (index === 0) {
+    return (
+      <div className="machine forecast-machine" aria-hidden="true">
+        <span className="city-route route-one" /><span className="city-route route-two" />
+        {["08:00", "12:30", "17:45", "22:10"].map((time, itemIndex) => (
+          <i key={time} className={`station station-${itemIndex + 1}`}><b>{itemIndex * 3 + 4}</b><small>{time}</small></i>
+        ))}
+        <em>LIVE CITY SIGNAL</em>
+      </div>
+    );
+  }
+
+  if (index === 1) {
+    return (
+      <div className="machine pcb-machine" aria-hidden="true">
+        <span className="pcb-board">
+          {[0, 1, 2, 3, 4, 5].map((chip) => <i key={chip} className={`chip chip-${chip}`} />)}
+          <b className="defect defect-one">01</b><b className="defect defect-two">02</b>
+        </span>
+        <span className="scanner-line" />
+        <em>SCANNING / 97.0%</em>
+      </div>
+    );
+  }
+
+  if (index === 2) {
+    return (
+      <div className="machine rag-machine" aria-hidden="true">
+        <span className="message message-a">ASK</span>
+        <span className="message message-b">RETRIEVE</span>
+        <span className="message message-c">VALIDATE</span>
+        <i className="rag-core">RAG</i>
+        <svg viewBox="0 0 400 300"><path d="M60 80 C140 10 250 40 330 90 M65 220 C130 280 270 270 334 205 M105 90 C190 170 220 130 300 205" /></svg>
+        <em>TWO MODELS / ONE ANSWER</em>
+      </div>
+    );
+  }
+
+  return (
+    <div className="machine attendance-machine" aria-hidden="true">
+      <span className="attendance-card"><i>SS</i><b>PRESENT</b><small>09:02:14</small></span>
+      <span className="attendance-bars">{[58, 86, 72, 94, 81].map((height, index) => <i key={height} style={{ height: `${height}%` }}><small>{["M", "T", "W", "T", "F"][index]}</small></i>)}</span>
+      <em>WEEKLY PRESENCE / 84%</em>
     </div>
   );
 }
@@ -191,12 +243,10 @@ function WorkPanel() {
           exit={{ opacity: 0, x: -35 }}
           transition={{ duration: 0.28 }}
         >
-          <div className="project-visual">
+          <div className={`project-visual visual-${projectIndex}`}>
             <div className="visual-grid" />
             <span>{project.no}</span>
-            <i className="visual-ball ball-one" />
-            <i className="visual-ball ball-two" />
-            <i className="visual-track" />
+            <ProjectMachine index={projectIndex} />
             <b>{project.metric}</b>
           </div>
           <div className="project-copy">
@@ -287,7 +337,14 @@ function ContactPanel() {
   );
 }
 
-function ObjectPanel({ view, onClose }: { view: Exclude<View, "desk">; onClose: () => void }) {
+const panelItems: { view: Exclude<View, "desk">; label: string; number: string }[] = [
+  { view: "work", label: "WORK", number: "01" },
+  { view: "notebook", label: "STORY", number: "02" },
+  { view: "toolbox", label: "PARTS", number: "03" },
+  { view: "contact", label: "CALL", number: "04" },
+];
+
+function ObjectPanel({ view, onClose, onChange }: { view: Exclude<View, "desk">; onClose: () => void; onChange: (view: Exclude<View, "desk">) => void }) {
   return (
     <motion.section
       className={`object-panel ${view}-panel`}
@@ -297,6 +354,13 @@ function ObjectPanel({ view, onClose }: { view: Exclude<View, "desk">; onClose: 
       transition={{ type: "spring", damping: 26, stiffness: 250 }}
     >
       <button className="panel-close" type="button" onClick={onClose}><X size={18} /> BACK TO DESK</button>
+      <nav className="artifact-dock" aria-label="Studio objects">
+        {panelItems.map((item) => (
+          <button key={item.view} type="button" className={item.view === view ? "active" : ""} onClick={() => onChange(item.view)}>
+            <i>{item.number}</i><span>{item.label}</span>
+          </button>
+        ))}
+      </nav>
       {view === "work" && <WorkPanel />}
       {view === "notebook" && <NotebookPanel />}
       {view === "toolbox" && <ToolboxPanel />}
@@ -344,7 +408,7 @@ export default function Experience() {
       </footer>
 
       <AnimatePresence>
-        {view !== "desk" && <ObjectPanel view={view} onClose={() => setView("desk")} />}
+        {view !== "desk" && <ObjectPanel view={view} onClose={() => setView("desk")} onChange={setView} />}
       </AnimatePresence>
     </main>
   );
